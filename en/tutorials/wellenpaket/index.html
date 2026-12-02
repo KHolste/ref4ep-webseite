@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive visualisation: phase and group velocity of a beat and a wave packet in vacuum, for an EM wave in a plasma, Langmuir, ion acoustic and whistler waves, with dispersion diagram and space-time diagram.">
+<title>Phase and group velocity – Tutorials – Ref4EP</title>
+<link rel="alternate" hreflang="de" href="https://www.ref4ep.de/tutorials/wellenpaket/">
+<link rel="alternate" hreflang="en" href="https://www.ref4ep.de/en/tutorials/wellenpaket/">
+<style>
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+:root{
+  /* Layout: links Medium und Paket, Mitte Momentaufnahme + Raum-Zeit-Diagramm, darunter Dispersionsdiagramm und Werte, rechts Physik */
+  --bg:#e9edf1; --panel:#fbfcfd; --ink:#14202b; --muted:#566573; --line:#d2dae1; --stage:#ffffff; --grid:#e8edf1; --band:#dde4ea;
+  --accent:#0b6767; --accent-soft:#d9eeec; --on-accent:#ffffff;
+  --c-wave:#14202b; --c-ph:#c2410c; --c-gr:#1f5fc2; --c-k1:#7b3aa6; --c-k2:#2c8540; --c-light:#9a7a2c; --c-neg:#0a7f93;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-math:"Source Serif 4",Cambria,"Times New Roman",serif;
+  --r:7px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b; --band:#1c2933;
+    --accent:#47b6ae; --accent-soft:#15302e; --on-accent:#06110f;
+    --c-wave:#e1e8ed; --c-ph:#f2884b; --c-gr:#62a1ff; --c-k1:#c48cf0; --c-k2:#5cc46a; --c-light:#d9b45a; --c-neg:#3cc3d8; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b; --band:#1c2933;
+  --accent:#47b6ae; --accent-soft:#15302e; --on-accent:#06110f;
+  --c-wave:#e1e8ed; --c-ph:#f2884b; --c-gr:#62a1ff; --c-k1:#c48cf0; --c-k2:#5cc46a; --c-light:#d9b45a; --c-neg:#3cc3d8; color-scheme:dark;
+}
+.r4bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;font-size:12.5px;color:var(--muted)}
+.r4bar a{color:var(--accent);text-decoration:none}.r4bar a:hover{text-decoration:underline}
+.r4bar .lang{margin-left:auto}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+.wrap{max-width:1720px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-block:16px 12px}
+header.top h1{font-family:var(--f-head);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0}
+header.top .sub{color:var(--muted);margin:0}
+header.top .units{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.app{display:grid;gap:14px;grid-template-columns:272px minmax(0,1fr) 350px;grid-template-areas:"params stage info";align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.params{grid-area:params;padding:12px 14px 14px}
+.stage{grid-area:stage;min-width:0;display:flex;flex-direction:column;gap:10px}
+.info{grid-area:info;padding:16px 18px;min-width:0}
+h2.lab{font-family:var(--f-head);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 8px}
+/* Regler */
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.seg button{all:unset;text-align:center;padding:6px 2px;cursor:pointer;font-size:12.5px;font-weight:500;line-height:1.2}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.mlist button{all:unset;cursor:pointer;padding:5px 9px;display:flex;flex-direction:column;gap:0;line-height:1.3}
+.mlist button+button{border-top:1px solid var(--line)}
+.mlist button b{font-weight:500;font-size:13px}
+.mlist button span{font-family:var(--f-math);font-size:12.5px;color:var(--muted)}
+.mlist button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.mlist button[aria-pressed="true"] span{color:var(--on-accent);opacity:.85}
+.mlist button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ctl{display:flex;flex-direction:column;gap:2px;margin-bottom:11px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl label{font-weight:500}
+.ctl label i,.m i{font-family:var(--f-math);font-style:italic;font-size:1.08em}
+.ctl output{white-space:nowrap;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--accent);min-width:44px;text-align:center}
+.ctl .hint{font-size:11.5px;color:var(--muted);line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.ctl .val{display:flex;align-items:center;gap:4px}
+.stp{all:unset;box-sizing:border-box;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:5px;cursor:pointer;font-family:var(--f-mono);font-size:14px;line-height:1;color:var(--ink);user-select:none;touch-action:manipulation}
+.stp:hover{border-color:var(--accent);color:var(--accent)}
+.stp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px;cursor:pointer;user-select:none;line-height:1.35}
+label.chk input{accent-color:var(--accent);margin:2px 0 0}
+.params label.chk{margin:-2px 0 12px}
+.ctl-tip{font-size:11.5px;color:var(--muted);margin:2px 0 10px;line-height:1.4}
+.ctl-tip kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--panel)}
+.sep{border:0;border-top:1px solid var(--line);margin:14px 0 12px}
+.btn{font:inherit;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+select.sel{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;margin-bottom:8px}
+dl.kz{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:13px}
+dl.kz dt{color:var(--muted)}
+dl.kz dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.kznote{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.4}
+/* Bühne */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.toolbar label.chk{align-items:center}
+.toolbar label.chk input{margin:0}
+.plotbox{border:1px solid var(--line);border-radius:var(--r);background:var(--stage);padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.status{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.status .tm{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.status .ph{font-size:13px;color:var(--muted)}
+.status .ph b{color:var(--ink);font-weight:600}
+.plots{position:relative;height:clamp(540px,72vh,840px)}
+.plots canvas,.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{flex:none}
+.legend .lt{font-style:normal}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.transport .tempo{display:flex;align-items:center;gap:8px;flex:1;min-width:220px}
+.transport .tempo input{flex:1}
+.transport output{font-family:var(--f-mono);font-size:12.5px;min-width:120px;color:var(--muted)}
+.below{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.chartbox,.numbox{padding:10px 12px;min-width:0}
+.chartbox .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.chartbox .head h2.lab{margin:0}
+.chartbox .seg{margin:0;min-width:150px}
+.chartwrap{position:relative;height:270px}
+.chartwrap canvas{cursor:ew-resize;touch-action:none}
+.chartwrap canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.chartnote{font-size:11.5px;color:var(--muted);margin-top:4px;min-height:1.2em}
+.numbox .tw{overflow-x:auto}
+table.num{border-collapse:collapse;width:100%;font-size:12.5px}
+table.num th,table.num td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.num th:first-child,table.num td:first-child{text-align:left;white-space:normal}
+table.num thead th{font-weight:600;font-size:11.5px;color:var(--muted);vertical-align:bottom}
+table.num td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+table.num td:first-child{font-family:var(--f-ui)}
+table.num td.sim{font-weight:500}
+table.num td.th{color:var(--muted)}
+table.num i{font-family:var(--f-math)}
+.numnote{font-size:11.5px;color:var(--muted);margin-top:6px}
+/* Info */
+.info h3{font-family:var(--f-head);font-weight:600;font-size:22px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.info p{margin:0 0 10px;max-width:65ch}
+.info b{font-weight:600}
+.info a{color:var(--accent)}
+.formula{font-family:var(--f-math);font-size:17px;line-height:1.55;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 2px;margin:4px 0 12px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.formula i{font-style:italic}
+.formula small{font-family:var(--f-ui);font-size:12px;color:var(--muted)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.15;margin:0 2px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.sqrt{display:inline-flex;align-items:center}
+.sqrt>span{border-top:1px solid currentColor;padding-top:2px;margin-left:1px}
+.info h4{font-family:var(--f-head);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 6px}
+.m{font-family:var(--f-math)}
+.cph{color:var(--c-ph);font-weight:600}
+.cgr{color:var(--c-gr);font-weight:600}
+.foot{font-size:12px;color:var(--muted);margin-top:14px;max-width:110ch}
+details.model summary{cursor:pointer;font-weight:500;color:var(--ink)}
+details.model p{margin:6px 0 0}
+@media (max-width:1280px){
+  .app{grid-template-columns:272px minmax(0,1fr);grid-template-areas:"params stage" "info info"}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "params" "info"}
+  .below{grid-template-columns:minmax(0,1fr)}
+  .plots{height:clamp(560px,150vw,760px)}
+  header.top .units{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="r4bar" aria-label="Ref4EP"><a href="/en/">Ref4EP</a><span aria-hidden="true">/</span><a href="/en/tutorials/">Tutorials</a><span aria-hidden="true">/</span><span>Phase and group velocity</span><a class="lang" href="/tutorials/wellenpaket/" hreflang="de" lang="de" title="Deutsch">DE</a></nav>
+<header class="top">
+  <h1>Wave packet lab</h1>
+  <p class="sub">Phase and group velocity: how fast the wave crests travel and how fast the packet does</p>
+  <span class="units" id="unitsHead"></span>
+</header>
+
+<div class="app">
+  <section class="panel params" aria-label="Parameters">
+    <h2 class="lab">Medium and dispersion</h2>
+    <div class="mlist" id="mlist" role="group" aria-label="Medium"></div>
+    <h2 class="lab">Wave</h2>
+    <div class="seg" style="--n:2" id="segMode" role="group" aria-label="Waveform">
+      <button type="button" data-v="beat">Two waves</button><button type="button" data-v="pack">Wave packet</button>
+    </div>
+    <div class="ctl" id="w-k0">
+      <div class="row"><label for="p-k0" id="lab-k0"></label><span class="val"><button type="button" class="stp" data-d="-1" aria-label="decrease">−</button><output id="o-k0"></output><button type="button" class="stp" data-d="1" aria-label="increase">+</button></span></div>
+      <input type="range" id="p-k0"><div class="hint" id="hint-k0"></div>
+    </div>
+    <div class="ctl" id="w-b">
+      <div class="row"><label for="p-b">Spectral width <i>σ</i><sub><i>k</i></sub>/<i>k</i><sub>0</sub></label><span class="val"><button type="button" class="stp" data-d="-1" aria-label="decrease">−</button><output id="o-b"></output><button type="button" class="stp" data-d="1" aria-label="increase">+</button></span></div>
+      <input type="range" id="p-b" min="0.03" max="0.25" step="0.005"><div class="hint" id="hint-b"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="p-lin"> <span><i class="m">ω</i>(<i class="m">k</i>) linearised about <i class="m">k</i><sub>0</sub><br><span style="color:var(--muted);font-size:11.5px">all component waves get the same group velocity: no spreading</span></span></label>
+    <h2 class="lab">Camera</h2>
+    <div class="seg" style="--n:3" id="segCam" role="group" aria-label="Camera">
+      <button type="button" data-v="lab">at rest</button><button type="button" data-v="gr">with <i class="m">v</i><sub>gr</sub></button><button type="button" data-v="ph">with <i class="m">v</i><sub>ph</sub></button>
+    </div>
+    <p class="ctl-tip">In the dispersion diagram below, <i class="m">k</i><sub>0</sub> can be dragged with the mouse. <kbd>Space</kbd>: start/pause, <kbd>R</kbd>: restart.</p>
+    <button class="btn" type="button" id="defaults">Defaults</button>
+    <hr class="sep">
+    <h2 class="lab">Key figures in SI units</h2>
+    <select class="sel" id="example" aria-label="Example plasma for the conversion to SI units"></select>
+    <dl class="kz" id="kz"></dl>
+    <p class="kznote" id="kzNote"></p>
+  </section>
+
+  <main class="stage">
+    <div class="toolbar">
+      <label class="chk"><input type="checkbox" id="o-env" checked> Envelope</label>
+      <label class="chk"><input type="checkbox" id="o-mk" checked> Markers</label>
+      <label class="chk"><input type="checkbox" id="o-tr" checked> Tracks in the space-time diagram</label>
+      <label class="chk" id="chk-comp"><input type="checkbox" id="o-comp" checked> Component waves</label>
+    </div>
+    <div class="plotbox">
+      <div class="status"><span class="tm" id="tm"></span><span class="ph" id="ph" aria-live="polite"></span></div>
+      <div class="plots"><canvas id="main" aria-label="Snapshot of the wave with envelope and markers for phase and group velocity, below it the space-time diagram"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="transport">
+      <button class="btn primary" type="button" id="play">Pause</button>
+      <button class="btn" type="button" id="restart">Restart</button>
+      <div class="tempo"><label for="tempo">Speed</label><input type="range" id="tempo" min="0" max="100" step="1"><output id="tempoOut"></output></div>
+    </div>
+    <div class="below">
+      <div class="panel chartbox">
+        <div class="head">
+          <h2 class="lab" id="dispTitle">Dispersion diagram</h2>
+          <div class="seg" style="--n:2" id="segDisp" role="group" aria-label="Diagram">
+            <button type="button" data-v="w"><i class="m">ω</i>(<i class="m">k</i>)</button><button type="button" data-v="v"><i class="m">v</i>(<i class="m">k</i>)</button>
+          </div>
+        </div>
+        <div class="chartwrap"><canvas id="disp" tabindex="0" aria-label="Dispersion diagram. Dragging or the arrow keys move the wavenumber k0."></canvas></div>
+        <div class="chartnote" id="dispNote"></div>
+      </div>
+      <div class="panel numbox">
+        <h2 class="lab">Theory and animation</h2>
+        <div class="tw"><table class="num" id="numtab"></table></div>
+        <div class="numnote" id="numNote"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel info" id="info">
+    <h3>Two velocities of one wave</h3>
+    <p>A wave has a wavenumber <i class="m">k</i> = 2π/<i class="m">λ</i> and an angular frequency <i class="m">ω</i> = 2π/<i class="m">T</i>. How the two are related is set by the medium: the <b>dispersion relation</b> <i class="m">ω</i>(<i class="m">k</i>).</p>
+    <p>The <span class="cph">phase velocity</span> is the velocity of a point of fixed phase, for example a wave crest. The <span class="cgr">group velocity</span> is the velocity of the envelope, that is of the packet as a whole. Energy and information travel with it.</p>
+    <div class="formula">
+      <div><i>v</i><sub>ph</sub> = <span class="frac"><span><i>ω</i></span><span><i>k</i></span></span> &nbsp;&nbsp;&nbsp; <i>v</i><sub>gr</sub> = <span class="frac"><span>d<i>ω</i></span><span>d<i>k</i></span></span></div>
+      <div style="font-size:15px">cos(<i>k</i><sub>1</sub><i>x</i> − <i>ω</i><sub>1</sub><i>t</i>) + cos(<i>k</i><sub>2</sub><i>x</i> − <i>ω</i><sub>2</sub><i>t</i>)<br>= 2 cos(<span class="frac"><span>Δ<i>k</i></span><span>2</span></span><i>x</i> − <span class="frac"><span>Δ<i>ω</i></span><span>2</span></span><i>t</i>) · cos(<i>k̄x</i> − <i>ω̄t</i>)<small>envelope travels at Δ<i>ω</i>/Δ<i>k</i>, carrier at <i>ω̄</i>/<i>k̄</i></small></div>
+      <div><i>v</i><sub>gr</sub> = <i>v</i><sub>ph</sub> + <i>k</i> <span class="frac"><span>d<i>v</i><sub>ph</sub></span><span>d<i>k</i></span></span> &nbsp;&nbsp; <small>both equal if <i>v</i><sub>ph</sub> does not depend on <i>k</i></small></div>
+    </div>
+    <p><b>Two waves:</b> Superposing two waves with slightly different <i class="m">k</i> produces a beat. Its envelope travels at Δ<i class="m">ω</i>/Δ<i class="m">k</i>, and in the limit Δ<i class="m">k</i> → 0 at d<i class="m">ω</i>/d<i class="m">k</i>. <b>Wave packet:</b> Many component waves with wavenumbers around <i class="m">k</i><sub>0</sub> cancel everywhere except in a region of width ≈ 1/<i class="m">σ</i><sub><i class="m">k</i></sub>.</p>
+    <p><b>In the dispersion diagram</b>, <span class="cph">v<sub>ph</sub></span> is the slope of the <i>secant</i> from the origin to the point (<i class="m">k</i><sub>0</sub>, <i class="m">ω</i><sub>0</sub>), and <span class="cgr">v<sub>gr</sub></span> is the slope of the <i>tangent</i>. The two coincide only on a straight line through the origin.</p>
+    <h4 id="medHead">The medium</h4>
+    <div id="medText"></div>
+    <section id="vakBox" hidden>
+      <h4>Why do the crests move along with the packet?</h4>
+      <p>In vacuum, <i class="m">ω</i> = <i class="m">ck</i>. <b>All</b> component waves therefore travel at the same speed <i class="m">c</i>, regardless of their wavelength. If all building blocks are equally fast, their sum shifts as a rigid whole: packet, envelope and the crests inside it travel together at <i class="m">c</i>. Then <i class="m">v</i><sub>ph</sub> = <i class="m">v</i><sub>gr</sub> = <i class="m">c</i>, and there is no relative motion between crests and envelope.</p>
+    </section>
+  </aside>
+</div>
+<details class="foot model">
+  <summary>Model</summary>
+  <p>Linear superposition of plane waves u(x, t) = Re Σ<sub>j</sub> A<sub>j</sub> exp[i(k<sub>j</sub>x − ω(k<sub>j</sub>)t)], evaluated exactly with the chosen dispersion relation. Two waves: k<sub>1,2</sub> = k<sub>0</sub> ∓ σ<sub>k</sub> with equal amplitude. Wave packet: 161 component waves with a Gaussian spectrum A(k) ∝ exp[−(k − k<sub>0</sub>)²/(2σ<sub>k</sub>²)] in the range k<sub>0</sub> ± 3.5 σ<sub>k</sub>; at time t = 0 the packet has the envelope exp(−x²σ<sub>k</sub>²/2) and amplitude 1. Damping (collisions, Landau damping) is not included. The markers are tracked in the animation: the group marker sits on the maximum of the envelope |Σ A<sub>j</sub> e<sup>iφ<sub>j</sub></sup>|, the phase marker on a wave crest. When the marked crest leaves the packet, the marker jumps to a new crest at the other end. The measured values in the table are straight-line fits through the marker tracks of the last two periods. Packet width: σ<sub>x</sub>(t) = σ<sub>x0</sub>√(1 + (ω″σ<sub>k</sub>²t)²) with σ<sub>x0</sub> = 1/σ<sub>k</sub> (quadratic approximation). Normalisation: EM wave lengths in c/ω<sub>p</sub>, times in 1/ω<sub>p</sub>; Langmuir wave λ<sub>D</sub> and 1/ω<sub>p</sub> with v<sub>th</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>e</sub>); ion acoustic wave λ<sub>D</sub> and 1/ω<sub>pi</sub> with c<sub>s</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>i</sub>) and cold ions; whistler c/ω<sub>pe</sub> and 1/ω<sub>ce</sub> (propagation parallel to B, ω<sub>pe</sub> ≫ ω<sub>ce</sub>, ion motion neglected).</p>
+</details>
+</div>
+
+<script>
+/*CORE-START*/
+// Dimensionslose Dispersionsrelationen. Jede Zeile: ω(k), dω/dk, d²ω/dk² und die Einheiten.
+const MED={
+  vak:{name:'Vacuum (for comparison)',sub:'<i>ω</i> = <i>ck</i>',w:k=>k,dw:k=>1,d2:k=>0,kmin:0.3,kmax:3,k0:1,kst:0.01,
+    ux:['<i>L</i>','L'],ut:['<i>L</i>/<i>c</i>','L/c'],uv:['<i>c</i>','c'],ak:['<i>kL</i>','k L'],aw:['<i>ωL</i>/<i>c</i>','ω L/c'],uw:'<i>c</i>/<i>L</i>',
+    light:true,lines:[],T0lab:'periods'},
+  em:{name:'EM wave in a plasma',sub:'<i>ω</i>² = <i>ω</i><sub>p</sub>² + <i>c</i>²<i>k</i>²',w:k=>Math.sqrt(1+k*k),dw:k=>k/Math.sqrt(1+k*k),d2:k=>Math.pow(1+k*k,-1.5),kmin:0.15,kmax:3,k0:0.75,kst:0.01,
+    ux:['<i>c</i>/<i>ω</i><sub>p</sub>','c/ω_p'],ut:['1/<i>ω</i><sub>p</sub>','1/ω_p'],uv:['<i>c</i>','c'],ak:['<i>kc</i>/<i>ω</i><sub>p</sub>','k c/ω_p'],aw:['<i>ω</i>/<i>ω</i><sub>p</sub>','ω/ω_p'],uw:'<i>ω</i><sub>p</sub>',
+    light:true,lines:[{h:1,lab:'ω_p'},{f:k=>k,lab:'ω = ck'}]},
+  lang:{name:'Langmuir wave',sub:'<i>ω</i>² = <i>ω</i><sub>p</sub>² + 3<i>k</i>²<i>v</i><sub>th</sub>²',w:k=>Math.sqrt(1+3*k*k),dw:k=>3*k/Math.sqrt(1+3*k*k),d2:k=>3*Math.pow(1+3*k*k,-1.5),kmin:0.05,kmax:0.6,k0:0.3,kst:0.005,
+    ux:['<i>λ</i><sub>D</sub>','λ_D'],ut:['1/<i>ω</i><sub>p</sub>','1/ω_p'],uv:['<i>v</i><sub>th</sub>','v_th'],ak:['<i>kλ</i><sub>D</sub>','k λ_D'],aw:['<i>ω</i>/<i>ω</i><sub>p</sub>','ω/ω_p'],uw:'<i>ω</i><sub>p</sub>',
+    light:false,lines:[{h:1,lab:'ω_p'},{f:k=>Math.sqrt(3)*k,lab:'ω = √3 k v_th'}]},
+  ia:{name:'Ion acoustic wave',sub:'<i>ω</i> = <i>kc</i><sub>s</sub> / √(1 + <i>k</i>²<i>λ</i><sub>D</sub>²)',w:k=>k/Math.sqrt(1+k*k),dw:k=>Math.pow(1+k*k,-1.5),d2:k=>-3*k*Math.pow(1+k*k,-2.5),kmin:0.1,kmax:3,k0:0.8,kst:0.01,
+    ux:['<i>λ</i><sub>D</sub>','λ_D'],ut:['1/<i>ω</i><sub>pi</sub>','1/ω_pi'],uv:['<i>c</i><sub>s</sub>','c_s'],ak:['<i>kλ</i><sub>D</sub>','k λ_D'],aw:['<i>ω</i>/<i>ω</i><sub>pi</sub>','ω/ω_pi'],uw:'<i>ω</i><sub>pi</sub>',
+    light:false,lines:[{h:1,lab:'ω_pi'},{f:k=>k,lab:'ω = k c_s'}]},
+  wh:{name:'Whistler',sub:'<i>ω</i> = <i>ω</i><sub>ce</sub><i>k</i>²<i>c</i>² / (<i>k</i>²<i>c</i>² + <i>ω</i><sub>pe</sub>²)',w:k=>k*k/(1+k*k),dw:k=>2*k/((1+k*k)*(1+k*k)),d2:k=>2*(1-3*k*k)/Math.pow(1+k*k,3),kmin:0.15,kmax:3,k0:0.5,kst:0.01,
+    ux:['<i>c</i>/<i>ω</i><sub>pe</sub>','c/ω_pe'],ut:['1/<i>ω</i><sub>ce</sub>','1/ω_ce'],uv:['<i>cω</i><sub>ce</sub>/<i>ω</i><sub>pe</sub>','c ω_ce/ω_pe'],ak:['<i>kc</i>/<i>ω</i><sub>pe</sub>','k c/ω_pe'],aw:['<i>ω</i>/<i>ω</i><sub>ce</sub>','ω/ω_ce'],uw:'<i>ω</i><sub>ce</sub>',
+    light:false,lines:[{h:1,lab:'ω_ce'},{f:k=>k*k,lab:'ω ∝ k²'}]}
+};
+const MKEYS=['vak','em','lang','ia','wh'];
+const NS=800, NPK=161;
+
+// Ein Lauf: Teilwellen, Fenster, Raum-Zeit-Puffer, Marker
+function createRun(P){
+  const M=MED[P.med],k0=P.k0,sk=P.b*k0,w0=M.w(k0),vg=M.dw(k0),vp=w0/k0,lam=2*Math.PI/k0,T0=2*Math.PI/w0;
+  const beta=P.lin?0:M.d2(k0), om=k=>P.lin?w0+vg*(k-k0):M.w(k);
+  const S={P,M,k0,sk,w0,vg,vp,lam,T0,beta,t:0,beat:P.mode==='beat'};
+  let ks=[],As=[];
+  if(S.beat){ks=[k0-sk,k0+sk];As=[0.5,0.5];}
+  else{let s=0;for(let j=0;j<NPK;j++){const q=(-3.5+7*j/(NPK-1))*sk;ks.push(k0+q);const g=Math.exp(-q*q/(2*sk*sk));As.push(g);s+=g;}As=As.map(a=>a/s);}
+  S.ks=Float64Array.from(ks);S.As=Float64Array.from(As);S.ws=Float64Array.from(ks.map(om));
+  if(S.beat){S.vgE=(S.ws[1]-S.ws[0])/(2*sk);S.vpE=0.5*(S.ws[0]+S.ws[1])/k0;S.Lb=Math.PI/sk;}
+  else{S.vgE=vg;S.vpE=vp;}
+  S.sx0=1/sk;
+  S.W=S.beat?Math.max(24*lam,2.5*S.Lb):Math.max(24*lam,9*S.sx0);
+  S.vc=P.cam==='gr'?S.vgE:P.cam==='ph'?S.vpE:0;
+  if(P.cam==='lab')S.xiL=S.beat?-0.15*S.W:-Math.min(3*S.sx0+lam,0.5*S.W);else S.xiL=-0.5*S.W;
+  S.xiR=S.xiL+S.W;S.dxi=S.W/(NS-1);
+  S.Tspan=Math.min(100*T0,Math.max(12*T0,S.W/Math.max(S.vgE,1e-6)));
+  S.NT=Math.round(Math.min(720,Math.max(150,6*S.Tspan/T0)));S.dtr=S.Tspan/S.NT;
+  S.rows=new Float32Array(S.NT*NS);S.nRows=0;
+  S.re=new Float64Array(NS);S.im=new Float64Array(NS);S.env=new Float64Array(NS);
+  S.rre=new Float64Array(NS);S.rim=new Float64Array(NS);
+  S.mk={g:0,p:0};S.trG=[];S.trP=[];S.hG=[];S.hP=[];S.vmG=null;S.vmP=null;S.jumps=0;
+  return S;
+}
+// Feld auf dem Fenstergitter zur Zeit t (Fensterkoordinate ξ = x − v_c t)
+function field(S,t,re,im){
+  re.fill(0);im.fill(0);const x0=S.xiL+S.vc*t,d=S.dxi,ks=S.ks,ws=S.ws,As=S.As;
+  for(let j=0;j<ks.length;j++){const A=As[j];if(A<1e-7)continue;const k=ks[j],ph=k*x0-ws[j]*t;
+    let pr=A*Math.cos(ph),pi=A*Math.sin(ph);const sr=Math.cos(k*d),si=Math.sin(k*d);
+    for(let i=0;i<NS;i++){re[i]+=pr;im[i]+=pi;const q=pr*sr-pi*si;pi=pr*si+pi*sr;pr=q;}}
+}
+const sigX=(S,t)=>S.sx0*Math.sqrt(1+Math.pow(S.beta*S.sk*S.sk*t,2));
+// lokales Maximum eines Gitterfelds nahe ξ (parabolisch verfeinert); null, wenn außerhalb
+function localMax(S,arr,xi,hw){
+  let a=Math.ceil((xi-hw-S.xiL)/S.dxi),b=Math.floor((xi+hw-S.xiL)/S.dxi);
+  if(xi<S.xiL||xi>S.xiR||b<1||a>NS-2)return null;const ca=a<1,cb=b>NS-2;a=Math.max(1,a);b=Math.min(NS-2,b);if(b<a)return null;
+  let m=a;for(let i=a+1;i<=b;i++)if(arr[i]>arr[m])m=i;
+  if((ca&&m===a)||(cb&&m===b))return null;          // Maximum liegt am Bildrand: nicht verfolgbar
+  const y0=arr[m-1],y1=arr[m],y2=arr[m+1],den=y0-2*y1+y2;let off=den<0?0.5*(y0-y2)/den:0;off=Math.max(-0.5,Math.min(0.5,off));
+  return S.xiL+(m+off)*S.dxi;
+}
+function fitSlope(h){const n=h.length;if(n<3)return null;let st=0,sx=0,stt=0,stx=0;
+  for(const p of h){st+=p[0];sx+=p[1];stt+=p[0]*p[0];stx+=p[0]*p[1];}const d=n*stt-st*st;return Math.abs(d)<1e-30?null:(n*stx-st*sx)/d;}
+// Zeitschritt: Marker verfolgen, springen lassen, Geschwindigkeiten messen
+function track(S,dt){
+  const t=S.t,mk=S.mk,vc=S.vc,lam=S.lam;
+  mk.g+=(S.vgE-vc)*dt;mk.p+=(S.vpE-vc)*dt;
+  const R=S.beat?0.8*Math.PI/(2*S.sk):1.6*sigX(S,t);
+  const g2=localMax(S,S.env,mk.g,S.beat?0.3*S.Lb:Math.max(0.4*sigX(S,t),lam/2));if(g2!==null)mk.g=g2;
+  let brokeG=false,brokeP=false;
+  if(S.beat){const m=0.06*S.W;let sh=0;while(mk.g+sh>S.xiR-m)sh-=S.Lb;while(mk.g+sh<S.xiL+m)sh+=S.Lb;
+    if(sh!==0){mk.g+=sh;const g3=localMax(S,S.env,mk.g,0.3*S.Lb);if(g3!==null)mk.g=g3;brokeG=true;
+      const p3=localMax(S,S.re,mk.g,lam/2);if(p3!==null){mk.p=p3;brokeP=true;}}}
+  const p2=localMax(S,S.re,mk.p,lam/4);if(p2!==null)mk.p=p2;
+  if(Math.abs(mk.p-mk.g)>R){const sg=Math.sign(mk.p-mk.g),tg=mk.g-sg*0.92*R;const p3=localMax(S,S.re,tg,lam/2);mk.p=p3!==null?p3:tg;brokeP=true;S.jumps++;}
+  if(brokeG){S.trG.push(null);S.hG=[];}
+  if(brokeP){S.trP.push(null);S.hP=[];}
+  S.trG.push([t,mk.g]);S.trP.push([t,mk.p]);
+  S.hG.push([t,mk.g]);
+  // Phasengeschwindigkeit nur nahe der Paketmitte messen (am Rand verschiebt das Zerfließen die Berge)
+  if(Math.abs(mk.p-mk.g)<(S.beat?0.25*Math.PI/S.sk:0.7*sigX(S,t)))S.hP.push([t,mk.p]);
+  const tw=2*S.T0;while(S.hG.length&&S.hG[0][0]<t-tw)S.hG.shift();while(S.hP.length&&S.hP[0][0]<t-tw)S.hP.shift();
+  const okG=S.hG.length>4&&S.hG[S.hG.length-1][0]-S.hG[0][0]>0.6*S.T0,okP=S.hP.length>4&&S.hP[S.hP.length-1][0]-S.hP[0][0]>0.6*S.T0;
+  if(okG){const v=fitSlope(S.hG);S.vmG=v===null?null:v+vc;}
+  if(okP){const v=fitSlope(S.hP);S.vmP=v===null?null:v+vc;}
+  const tc=t-1.05*S.Tspan;const prune=a=>{let n=0;while(n<a.length&&(a[n]===null||a[n][0]<tc))n++;if(n>0)a.splice(0,n);};prune(S.trG);prune(S.trP);
+}
+// Paket ganz aus dem Bild oder zu breit geworden?
+function finished(S){
+  if(S.beat)return false;const t=S.t,sx=sigX(S,t),xg=(S.vgE-S.vc)*t;
+  if(S.P.cam==='lab')return xg-2.2*sx>S.xiR;
+  if(S.P.cam==='ph')return Math.abs(xg)-2.2*sx>0.5*S.W;
+  return S.beta!==0&&sx>S.W/6;
+}
+/*CORE-END*/
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const NF=(d)=>new Intl.NumberFormat('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x,d=1){if(!isFinite(x))return '—';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x))+1e-9);const m=x/Math.pow(10,e);
+  return NF(d).format(m)+'·10'+String(e).split('').map(c=>SUP[c]).join('');}
+function num(x,sig=3){if(x===null||x===undefined||!isFinite(x))return '—';return new Intl.NumberFormat('en-GB',{maximumSignificantDigits:sig,useGrouping:false}).format(x).replace('-','−');}
+function unitFmt(v,units){for(const [f,u] of units){if(Math.abs(v)>=f*0.9999)return num(v/f)+' '+u;}const [f,u]=units[units.length-1];return num(v/f)+' '+u;}
+const fLen=m=>unitFmt(m,[[1e3,'km'],[1,'m'],[1e-2,'cm'],[1e-3,'mm'],[1e-6,'µm'],[1e-9,'nm']]);
+const fFreq=h=>unitFmt(h,[[1e12,'THz'],[1e9,'GHz'],[1e6,'MHz'],[1e3,'kHz'],[1,'Hz']]);
+const fVel=v=>Math.abs(v)>=1e6?sci(v,2)+' m/s':unitFmt(v,[[1e3,'km/s'],[1,'m/s']]);
+
+/* ----- Zustand ----- */
+const DEF={med:'em',mode:'pack',b:0.1,lin:false,cam:'lab',k0s:Object.fromEntries(MKEYS.map(k=>[k,MED[k].k0]))};
+const cloneDef=()=>Object.assign({},DEF,{k0s:Object.assign({},DEF.k0s)});
+let P=cloneDef(), S=null, running=true, tempo=2.5, resetTimer=null, dispView='w', exIdx={em:1,lang:0,ia:0,wh:0,vak:0};
+const show={env:true,mk:true,tr:true,comp:true};
+const runParams=()=>({med:P.med,mode:P.mode,b:P.b,lin:P.lin,cam:P.cam,k0:P.k0s[P.med]});
+
+/* ----- Regler ----- */
+function wireStep(w,inp){w.querySelectorAll('.stp').forEach(b=>{let t1=null,t2=null;
+  const once=()=>{const v=inp.value;+b.dataset.d>0?inp.stepUp():inp.stepDown();if(inp.value!==v)inp.dispatchEvent(new Event('input'));};
+  const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null;};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();once();t1=setTimeout(()=>{t2=setInterval(once,90);},380);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();once();}});});}
+function buildControls(){
+  const ml=$('#mlist');
+  ml.innerHTML=MKEYS.map(k=>`<button type="button" data-v="${k}"><b>${MED[k].name}</b><span>${MED[k].sub}</span></button>`).join('');
+  ml.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{P.med=b.dataset.v;sync();reset();}));
+  const ik=$('#p-k0');ik.addEventListener('input',()=>{P.k0s[P.med]=parseFloat(ik.value);showVals();scheduleReset();});wireStep($('#w-k0'),ik);
+  const ib=$('#p-b');ib.addEventListener('input',()=>{P.b=parseFloat(ib.value);showVals();scheduleReset();});wireStep($('#w-b'),ib);
+  $('#p-lin').addEventListener('change',e=>{P.lin=e.target.checked;reset();});
+  document.querySelectorAll('#segMode button').forEach(b=>b.addEventListener('click',()=>{P.mode=b.dataset.v;sync();reset();}));
+  document.querySelectorAll('#segCam button').forEach(b=>b.addEventListener('click',()=>{P.cam=b.dataset.v;sync();reset();}));
+  document.querySelectorAll('#segDisp button').forEach(b=>b.addEventListener('click',()=>{dispView=b.dataset.v;sync();drawDisp();}));
+  $('#example').addEventListener('change',e=>{exIdx[P.med]=+e.target.value;updateKZ();});
+  for(const k in show)$('#o-'+k).addEventListener('change',e=>{show[k]=e.target.checked;buildLegend();drawAll();});
+}
+function sync(){
+  const M=MED[P.med],ik=$('#p-k0');
+  document.querySelectorAll('#mlist button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.med)));
+  document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.mode)));
+  document.querySelectorAll('#segCam button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.cam)));
+  document.querySelectorAll('#segDisp button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===dispView)));
+  ik.min=M.kmin;ik.max=M.kmax;ik.step=M.kst;ik.value=P.k0s[P.med];P.k0s[P.med]=parseFloat(ik.value);
+  $('#p-b').value=P.b;P.b=parseFloat($('#p-b').value);$('#p-lin').checked=P.lin;
+  $('#lab-k0').innerHTML='Wavenumber '+M.ak[0].replace('<i>k</i>','<i>k</i><sub>0</sub>');
+  $('#hint-k0').innerHTML={vak:'Mean wavenumber; <i>L</i> is an arbitrary unit of length',em:'Small <i>k</i>: close to the cutoff at <i>ω</i><sub>p</sub>',
+    lang:'Above <i>kλ</i><sub>D</sub> ≈ 0.3 the wave would in reality be strongly Landau damped',ia:'<i>kλ</i><sub>D</sub> ≪ 1: sound, <i>kλ</i><sub>D</sub> ≫ 1: ion plasma oscillation',
+    wh:'<i>kc</i> = <i>ω</i><sub>pe</sub> separates <i>v</i><sub>gr</sub> &gt; <i>v</i><sub>ph</sub> from <i>v</i><sub>gr</sub> &lt; <i>v</i><sub>ph</sub>'}[P.med];
+  $('#hint-b').innerHTML=P.mode==='beat'?'The two waves lie at <i>k</i><sub>0</sub> ± <i>σ</i><sub><i>k</i></sub>':'Narrow spectrum: long packet, broad spectrum: short packet';
+  $('#chk-comp').hidden=P.mode!=='beat';
+  $('#unitsHead').innerHTML=`lengths in ${M.ux[0]} · times in ${M.ut[0]} · velocities in ${M.uv[0]}`;
+  const sel=$('#example'),ex=EX[P.med];sel.hidden=!ex.length;
+  sel.innerHTML=ex.map((e,i)=>`<option value="${i}">${e.n}</option>`).join('');if(ex.length)sel.value=exIdx[P.med];
+  showVals();setMedText();
+}
+function showVals(){$('#o-k0').textContent=num(P.k0s[P.med],3);$('#o-b').textContent=NF(3).format(P.b);updateKZ();}
+function scheduleReset(){clearTimeout(resetTimer);drawDisp();resetTimer=setTimeout(()=>reset(),90);}
+function reset(){clearTimeout(resetTimer);S=createRun(runParams());S.img=null;computeNow();buildLegend();updateKZ();updateTable();drawAll();}
+$('#defaults').addEventListener('click',()=>{P=cloneDef();dispView='w';for(const k in show){show[k]=true;$('#o-'+k).checked=true;}sync();setTempo(2.5);reset();setRunning(true);});
+
+/* ----- Tempo (Wellenperioden pro Sekunde) ----- */
+const tempoIn=$('#tempo');
+const tFromS=s=>0.1*Math.pow(100,s/100), sFromT=t=>Math.round(100*Math.log(t/0.1)/Math.log(100));
+function setTempo(t){tempo=t;tempoIn.value=sFromT(t);$('#tempoOut').textContent=num(tempo,2)+' periods/s';}
+tempoIn.addEventListener('input',()=>{setTempo(tFromS(+tempoIn.value));});
+
+/* ----- Transport ----- */
+const playBtn=$('#play');
+function setRunning(r){running=r;playBtn.textContent=r?'Pause':'Start';}
+playBtn.addEventListener('click',()=>setRunning(!running));
+$('#restart').addEventListener('click',()=>{reset();setRunning(true);});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;
+  if(e.code==='Space'){e.preventDefault();playBtn.click();}else if(e.key==='r'||e.key==='R'){reset();setRunning(true);}});
+
+/* ----- SI-Umrechnung ----- */
+const QE=1.602176634e-19,ME=9.1093837e-31,EPS0=8.8541878128e-12,C0=299792458,AMU=1.66053907e-27;
+const EX={
+  vak:[],
+  em:[{n:'Ionosphere (F layer), 10¹² m⁻³',ne:1e12},{n:'Low-pressure plasma, 10¹⁶ m⁻³',ne:1e16},{n:'Fusion plasma, 10²⁰ m⁻³',ne:1e20}],
+  lang:[{n:'Low-pressure plasma: 10¹⁶ m⁻³, 3 eV',ne:1e16,Te:3},{n:'Ionosphere: 10¹² m⁻³, 0.1 eV',ne:1e12,Te:0.1},{n:'Fusion plasma: 10²⁰ m⁻³, 10 keV',ne:1e20,Te:1e4}],
+  ia:[{n:'Argon: 10¹⁶ m⁻³, T_e = 3 eV',ne:1e16,Te:3,A:40},{n:'Helium: 10¹⁷ m⁻³, T_e = 5 eV',ne:1e17,Te:5,A:4},{n:'Hydrogen: 10¹⁸ m⁻³, T_e = 10 eV',ne:1e18,Te:10,A:1}],
+  wh:[{n:'Magnetosphere: 500 nT, 10⁸ m⁻³',ne:1e8,B:5e-7},{n:'Helicon source: 10 mT, 10¹⁸ m⁻³',ne:1e18,B:0.01}]
+};
+function updateKZ(){
+  const med=P.med,k0=P.k0s[med],M=MED[med],w0=M.w(k0);
+  const beat=P.mode==='beat',sk=P.b*k0,om=k=>P.lin?w0+M.dw(k0)*(k-k0):M.w(k);
+  const vp=beat?0.5*(om(k0-sk)+om(k0+sk))/k0:w0/k0, vg=beat?(om(k0+sk)-om(k0-sk))/(2*sk):M.dw(k0);
+  if(med==='vak'){$('#kz').innerHTML=`<dt>Speed of light c</dt><dd>${fVel(C0)}</dd><dt>v<sub>ph</sub> = v<sub>gr</sub></dt><dd>${fVel(C0)}</dd>`;
+    $('#kzNote').textContent='In vacuum there is no natural length scale: the unit of length L is arbitrary, and both velocities equal c.';return;}
+  const e=EX[med][exIdx[med]]||EX[med][0],wpe=Math.sqrt(e.ne*QE*QE/(EPS0*ME));
+  let L,tu,V,rows=[],note='';
+  if(med==='em'){L=C0/wpe;tu=1/wpe;V=C0;rows=[['Plasma frequency f<sub>p</sub>',fFreq(wpe/2/Math.PI)],['Unit of length c/ω<sub>p</sub>',fLen(L)]];
+    note='Below it (f < f<sub>p</sub>) the wave is reflected.';}
+  if(med==='lang'){const lD=Math.sqrt(EPS0*e.Te*QE/(e.ne*QE*QE)),vth=Math.sqrt(e.Te*QE/ME);L=lD;tu=1/wpe;V=vth;
+    rows=[['Plasma frequency f<sub>p</sub>',fFreq(wpe/2/Math.PI)],['Debye length λ<sub>D</sub>',fLen(lD)],['Thermal speed v<sub>th</sub>',fVel(vth)]];
+    note='v<sub>th</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>e</sub>). At 10 keV, v<sub>th</sub> is already 0.14 c; relativistic corrections are not included.';}
+  if(med==='ia'){const mi=e.A*AMU,wpi=Math.sqrt(e.ne*QE*QE/(EPS0*mi)),lD=Math.sqrt(EPS0*e.Te*QE/(e.ne*QE*QE)),cs=Math.sqrt(e.Te*QE/mi);L=lD;tu=1/wpi;V=cs;
+    rows=[['Ion plasma frequency f<sub>pi</sub>',fFreq(wpi/2/Math.PI)],['Debye length λ<sub>D</sub>',fLen(lD)],['Ion sound speed c<sub>s</sub>',fVel(cs)]];
+    note='c<sub>s</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>i</sub>) holds for cold ions (T<sub>i</sub> ≪ T<sub>e</sub>); otherwise the wave is strongly damped.';}
+  if(med==='wh'){const wce=QE*e.B/ME;L=C0/wpe;tu=1/wce;V=C0*wce/wpe;
+    rows=[['Cyclotron frequency f<sub>ce</sub>',fFreq(wce/2/Math.PI)],['Plasma frequency f<sub>pe</sub>',fFreq(wpe/2/Math.PI)],['Unit of length c/ω<sub>pe</sub>',fLen(L)],['Unit of velocity cω<sub>ce</sub>/ω<sub>pe</sub>',fVel(V)]];
+    note=med==='wh'&&e.B<1e-5?'Lightning excites whistlers in the audible range. Below f<sub>ce</sub>/4, high frequencies travel faster: a falling whistle tone arrives at the receiver.':'In helicon sources, such waves heat the plasma.';}
+  rows.push(['Wave frequency f',fFreq(w0/tu/2/Math.PI)],['Wavelength λ',fLen(2*Math.PI/k0*L)],['v<sub>ph</sub>',fVel(vp*V)],['v<sub>gr</sub>',fVel(vg*V)]);
+  $('#kz').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  $('#kzNote').innerHTML=note;
+}
+
+/* ----- Text zum Medium ----- */
+function setMedText(){
+  const T={
+    vak:{h:'Vacuum',t:`<p>In vacuum, <i class="m">ω</i> is proportional to <i class="m">k</i>. All component waves travel equally fast, and secant and tangent coincide. The packet keeps its shape, and the wave crests stay in their place within the packet.</p>
+      <div class="formula"><div><i>ω</i> = <i>ck</i> &nbsp;&nbsp;⇒&nbsp;&nbsp; <i>v</i><sub>ph</sub> = <i>v</i><sub>gr</sub> = <i>c</i></div></div>`},
+    em:{h:'EM wave in a plasma',t:`<p>The field of the wave makes the electrons oscillate. Their current opposes the displacement current and lowers the refractive index below 1. Below the plasma frequency there is no propagating wave (cutoff); there <i class="m">v</i><sub>gr</sub> goes to 0 and <i class="m">v</i><sub>ph</sub> to infinity.</p>
+      <div class="formula"><div><i>ω</i><sup>2</sup> = <i>ω</i><sub>p</sub><sup>2</sup> + <i>c</i><sup>2</sup><i>k</i><sup>2</sup> &nbsp;&nbsp; <i>n</i> = <span class="sqrt">√<span>1 − <i>ω</i><sub>p</sub><sup>2</sup>/<i>ω</i><sup>2</sup></span></span></div>
+      <div><i>v</i><sub>ph</sub> = <span class="frac"><span><i>c</i></span><span><i>n</i></span></span> &gt; <i>c</i> &nbsp;&nbsp; <i>v</i><sub>gr</sub> = <i>nc</i> &lt; <i>c</i> &nbsp;&nbsp; <i>v</i><sub>ph</sub><i>v</i><sub>gr</sub> = <i>c</i><sup>2</sup></div></div>`},
+    lang:{h:'Langmuir wave',t:`<p>Langmuir waves are oscillations of the electron density. Without temperature, each volume oscillates on its own at <i class="m">ω</i><sub>p</sub>; then <i class="m">v</i><sub>gr</sub> = 0 and nothing is transported. Only the pressure of the electron gas couples neighbouring regions (Bohm and Gross).</p>
+      <div class="formula"><div><i>ω</i><sup>2</sup> = <i>ω</i><sub>p</sub><sup>2</sup> + 3<i>k</i><sup>2</sup><i>v</i><sub>th</sub><sup>2</sup> &nbsp;&nbsp; <i>v</i><sub>th</sub><sup>2</sup> = <i>k</i><sub>B</sub><i>T</i><sub>e</sub>/<i>m</i><sub>e</sub></div>
+      <div><i>v</i><sub>ph</sub><i>v</i><sub>gr</sub> = 3<i>v</i><sub>th</sub><sup>2</sup> &nbsp;&nbsp; <small>same structure as for the EM wave</small></div></div>
+      <p>For <i class="m">kλ</i><sub>D</sub> ≳ 0.3, <i class="m">v</i><sub>ph</sub> is only a few <i class="m">v</i><sub>th</sub>: many electrons then move along with the wave and draw energy from it (Landau damping, not shown here; see the tutorial <a href="/en/tutorials/landau-daempfung/">Landau damping</a>).</p>`},
+    ia:{h:'Ion acoustic wave',t:`<p>The ions provide the inertia, the pressure of the hot electrons the restoring force. At long wavelength the wave is free of dispersion, like sound. When the wavelength becomes comparable to the Debye length, the electrons no longer shield completely: <i class="m">ω</i> saturates at the ion plasma frequency, and the packet becomes slower and slower.</p>
+      <div class="formula"><div><i>ω</i> = <span class="frac"><span><i>kc</i><sub>s</sub></span><span><span class="sqrt">√<span>1 + <i>k</i><sup>2</sup><i>λ</i><sub>D</sub><sup>2</sup></span></span></span></span> &nbsp;&nbsp; <i>c</i><sub>s</sub> = <span class="sqrt">√<span><i>k</i><sub>B</sub><i>T</i><sub>e</sub>/<i>m</i><sub>i</sub></span></span></div>
+      <div><i>v</i><sub>gr</sub> = <span class="frac"><span><i>c</i><sub>s</sub></span><span>(1 + <i>k</i><sup>2</sup><i>λ</i><sub>D</sub><sup>2</sup>)<sup>3/2</sup></span></span> &lt; <i>v</i><sub>ph</sub></div></div>`},
+    wh:{h:'Whistler',t:`<p>Whistlers are right-hand circularly polarised waves along the magnetic field below the electron cyclotron frequency. For <i class="m">ω</i> ≪ <i class="m">ω</i><sub>ce</sub>, approximately <i class="m">ω</i> ∝ <i class="m">k</i><sup>2</sup> and hence <i class="m">v</i><sub>gr</sub> = 2<i class="m">v</i><sub>ph</sub>: the wave crests move <b>backwards</b> through the packet. At <i class="m">kc</i> = <i class="m">ω</i><sub>pe</sub> the two are equal; above that <i class="m">v</i><sub>gr</sub> is smaller.</p>
+      <div class="formula"><div><i>ω</i> = <span class="frac"><span><i>ω</i><sub>ce</sub> <i>k</i><sup>2</sup><i>c</i><sup>2</sup></span><span><i>k</i><sup>2</sup><i>c</i><sup>2</sup> + <i>ω</i><sub>pe</sub><sup>2</sup></span></span> &nbsp;&nbsp; <small>(<i>ω</i><sub>pe</sub> ≫ <i>ω</i><sub>ce</sub>)</small></div>
+      <div><span class="frac"><span><i>v</i><sub>gr</sub></span><span><i>v</i><sub>ph</sub></span></span> = <span class="frac"><span>2</span><span>1 + <i>k</i><sup>2</sup><i>c</i><sup>2</sup>/<i>ω</i><sub>pe</sub><sup>2</sup></span></span></div></div>
+      <p>Lightning radiates such waves. They travel along the field lines of the Earth's magnetic field to the other hemisphere. Below <i class="m">ω</i><sub>ce</sub>/4, high frequencies are faster and arrive first: a radio receiver picks up a falling whistle tone.</p>`}
+  }[P.med];
+  $('#medHead').textContent='The medium: '+T.h;$('#medText').innerHTML=T.t;
+  $('#vakBox').hidden=P.med!=='vak';
+}
+
+/* ----- Tabelle ----- */
+function updateTable(){if(!S)return;const M=S.M,beat=S.beat;
+  const ux=M.ux[0],uv=M.uv[0];
+  const rows=[];
+  rows.push([`Wavelength <i>λ</i> = 2π/<i>k</i><sub>0</sub> (${ux})`,num(S.lam),'']);
+  rows.push([`Angular frequency <i>ω</i><sub>0</sub> (${M.uw})`,num(S.w0),'']);
+  if(beat){
+    rows.push([`<span class="cph">Carrier</span> <i>ω̄</i>/<i>k̄</i> (${uv})`,num(S.vpE),num(S.vmP)]);
+    rows.push([`<span class="cgr">Beat</span> Δ<i>ω</i>/Δ<i>k</i> (${uv})`,num(S.vgE),num(S.vmG)]);
+    rows.push([`<i>ω</i><sub>0</sub>/<i>k</i><sub>0</sub> and d<i>ω</i>/d<i>k</i> at <i>k</i><sub>0</sub>`,num(S.vp)+' | '+num(S.vg),'']);
+  }else{
+    rows.push([`<span class="cph">v<sub>ph</sub></span> = <i>ω</i>/<i>k</i> (${uv})`,num(S.vp),num(S.vmP)]);
+    rows.push([`<span class="cgr">v<sub>gr</sub></span> = d<i>ω</i>/d<i>k</i> (${uv})`,num(S.vg),num(S.vmG)]);
+  }
+  rows.push(['<i>v</i><sub>gr</sub> / <i>v</i><sub>ph</sub>',num(S.vgE/S.vpE),(S.vmG!==null&&S.vmP!==null)?num(S.vmG/S.vmP):'—']);
+  if(P.med==='em')rows.push(['<i>v</i><sub>ph</sub> · <i>v</i><sub>gr</sub> (<i>c</i>²)',num(S.vp*S.vg),'']);
+  if(P.med==='lang')rows.push(['<i>v</i><sub>ph</sub> · <i>v</i><sub>gr</sub> (<i>v</i><sub>th</sub>²)',num(S.vp*S.vg),'']);
+  if(!beat){rows.push([`Packet width <i>σ</i><sub><i>x</i></sub> (${ux})`,num(sigX(S,S.t)),'']);}
+  rows.push(['Crests per period through the packet',num(Math.abs(S.vpE-S.vgE)/S.vpE,2),'']);
+  $('#numtab').innerHTML=`<thead><tr><th>Quantity</th><th>Theory</th><th>Animation</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r[0]}</td><td class="th">${r[1]}</td><td class="sim">${r[2]===''?'':r[2]}</td></tr>`).join('')+'</tbody>';
+  $('#numNote').innerHTML=(beat?'For two waves it holds exactly: carrier at ω̄/k̄, envelope at Δω/Δk. For σ<sub>k</sub> → 0 these become ω₀/k₀ and dω/dk. ':'')
+    +'Animation: slope of the tracked marker paths over the last two periods, for v<sub>ph</sub> only near the packet centre.'
+    +(!beat&&Math.abs(S.beta*S.sk*S.sk*S.Tspan)>0.5?' The packet spreads noticeably: the wavelength then varies within the packet (chirp), and the crests at the edge travel at a slightly different speed than ω₀/k₀.':'')
+    +' “Crests per period”: the number of wave crests that pass a fixed point of the packet during one oscillation period.';
+}
+
+/* ----- Zeichnen ----- */
+let C={},RGB={},dpr=1;
+function hexRgb(h){h=h.trim();if(h.startsWith('#')&&h.length===7){const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}return [128,128,128];}
+function readColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  const nC={stage:g('--stage'),ink:g('--ink'),muted:g('--muted'),grid:g('--grid'),line:g('--line'),wave:g('--c-wave'),ph:g('--c-ph'),gr:g('--c-gr'),k1:g('--c-k1'),k2:g('--c-k2'),light:g('--c-light'),neg:g('--c-neg'),accent:g('--accent'),mono:g('--f-mono')||'monospace',ui:g('--f-ui')||'sans-serif'};
+  const changed=nC.stage!==C.stage||nC.wave!==C.wave;C=nC;RGB={stage:hexRgb(C.stage),pos:hexRgb(C.wave),neg:hexRgb(C.neg)};return changed;}
+function ctxOf(cv){const r=cv.getBoundingClientRect();const W=Math.max(10,r.width),H=Math.max(10,r.height);
+  const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);return {c,W,H};}
+function ticks(lo,hi,n){const span=hi-lo,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p;
+  const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+st*1e-6;v+=st)out.push(Math.abs(v)<st*1e-6?0:v);return {v:out,st};}
+function tl(v,st){const d=Math.max(0,-Math.floor(Math.log10(st)+1e-9));return NF(d).format(v).replace('-','−');}
+function hexA(col,a){if(col.startsWith('#')&&col.length===7){const n=parseInt(col.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}return col;}
+// Text mit Indizes: a_b oder a_{bc} tiefgestellt, a^b hochgestellt
+function rt(c,s,x,y,align='left',size=11,weight=''){
+  const segs=[];let i=0,buf='';
+  while(i<s.length){const ch=s[i];
+    if((ch==='_'||ch==='^')&&i+1<s.length){if(buf){segs.push({t:buf,m:0});buf='';}let t;
+      if(s[i+1]==='{'){const j=s.indexOf('}',i+2);t=s.slice(i+2,j);i=j+1;}else{t=s[i+1];i+=2;}segs.push({t,m:ch==='_'?1:-1});}
+    else{buf+=ch;i++;}}
+  if(buf)segs.push({t:buf,m:0});
+  const f0=`${weight} ${size}px ${C.ui}`,f1=`${weight} ${Math.round(size*0.78)}px ${C.ui}`;let tw=0;
+  for(const g of segs){c.font=g.m?f1:f0;g.w=c.measureText(g.t).width;tw+=g.w;}
+  let x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const ta=c.textAlign;c.textAlign='left';
+  for(const g of segs){c.font=g.m?f1:f0;c.fillText(g.t,x0,y+(g.m===1?size*0.3:g.m===-1?-size*0.38:0));x0+=g.w;}
+  c.textAlign=ta;return tw;}
+
+// Feld für den aktuellen Zeitpunkt und neue Zeilen für das Raum-Zeit-Diagramm
+function computeNow(){field(S,S.t,S.re,S.im);for(let i=0;i<NS;i++)S.env[i]=Math.hypot(S.re[i],S.im[i]);}
+function ensureImg(){if(S.img)return;const cv=document.createElement('canvas');cv.width=NS;cv.height=S.NT;S.img=cv;S.ictx=cv.getContext('2d');S.rowImg=S.ictx.createImageData(NS,1);
+  for(let r=Math.max(0,S.nRows-S.NT);r<S.nRows;r++)paintRow(r);}
+function paintRow(r){const j=r%S.NT,off=j*NS,d=S.rowImg.data,st=RGB.stage,po=RGB.pos,ne=RGB.neg;
+  for(let i=0;i<NS;i++){const v=S.rows[off+i];let a,col;if(v>=0){a=Math.min(1,v)*0.9;col=po;}else{a=Math.min(1,-v)*0.45;col=ne;}
+    d[4*i]=st[0]+(col[0]-st[0])*a;d[4*i+1]=st[1]+(col[1]-st[1])*a;d[4*i+2]=st[2]+(col[2]-st[2])*a;d[4*i+3]=255;}
+  S.ictx.putImageData(S.rowImg,0,S.NT-1-j);}
+function addRows(maxN){let n=0;ensureImg();
+  while((S.nRows)*S.dtr<=S.t&&n<maxN){const r=S.nRows,tr=r*S.dtr;field(S,tr,S.rre,S.rim);S.rows.set(S.rre,(r%S.NT)*NS);paintRow(r);S.nRows++;n++;}
+  if(S.nRows*S.dtr<=S.t){const skip=Math.floor(S.t/S.dtr)+1-S.nRows;for(let k=0;k<skip;k++){S.rows.fill(0,(S.nRows%S.NT)*NS,(S.nRows%S.NT+1)*NS);paintRow(S.nRows);S.nRows++;}}}
+
+let layout=null;
+function drawMain(){const cv=$('#main');const {c,W,H}=ctxOf(cv);if(!S)return;
+  const M=S.M,beat=S.beat,L=58,R=26,T=4,B=38,tt=20,gap=18;
+  const rows=[];if(beat&&show.comp)rows.push({k:'comp',w:0.45});rows.push({k:'snap',w:beat&&show.comp?0.95:1.15});rows.push({k:'xt',w:1.35});
+  const sw=rows.reduce((s,r)=>s+r.w,0),avail=H-T-B-rows.length*tt-(rows.length-1)*gap;
+  let y=T;for(const r of rows){y+=tt;r.y0=y;r.h=avail*r.w/sw;y+=r.h+gap;}
+  const w=W-L-R,XL=S.xiL,XR=S.xiR,X=xi=>L+(xi-XL)/(XR-XL)*w,Xi=i=>L+i/(NS-1)*w;
+  const camTxt=P.cam==='gr'?'with the packet (v_{gr})':P.cam==='ph'?'with the wave crests (v_{ph})':'';
+  function title(r,txt){c.fillStyle=C.ink;c.textBaseline='alphabetic';rt(c,txt,L,r.y0-6,'left',12,'600');}
+  function frame(r,yr,ylab){const Y=v=>r.y0+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;
+    c.font=`11px ${C.mono}`;c.textBaseline='middle';c.textAlign='right';
+    const tk=ticks(yr[0],yr[1],Math.max(2,Math.min(4,Math.floor(r.h/28))));
+    for(const v of tk.v){const yy=Y(v);c.strokeStyle=v===0?C.muted:C.grid;c.lineWidth=v===0?0.8:1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,tk.st),L-6,yy);}
+    xgrid(r);c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(L+0.5,r.y0+0.5,w-1,r.h-1);
+    if(ylab){c.fillStyle=C.muted;c.textBaseline='middle';if(ylab.length<=2)rt(c,ylab,16,r.y0+r.h/2,'center',13);else{c.save();c.translate(14,r.y0+r.h/2);c.rotate(-Math.PI/2);rt(c,ylab,0,0,'center',11);c.restore();}}
+    return Y;}
+  function xgrid(r){const xt=ticks(XL,XR,10);c.strokeStyle=C.grid;c.lineWidth=1;for(const v of xt.v){const x=X(v);c.beginPath();c.moveTo(x,r.y0);c.lineTo(x,r.y0+r.h);c.stroke();}}
+  function clip(r){c.save();c.beginPath();c.rect(L,r.y0,w,r.h);c.clip();}
+  function curve(f,Y,col,lw,dash){c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();for(let i=0;i<NS;i++){const x=Xi(i),yy=Y(f(i));i?c.lineTo(x,yy):c.moveTo(x,yy);}c.stroke();c.setLineDash([]);}
+  const valAt=(arr,xi)=>{const u=(xi-XL)/S.dxi,i=Math.floor(u);if(i<0||i>=NS-1)return null;const f=u-i;return arr[i]*(1-f)+arr[i+1]*f;};
+  const inView=xi=>xi>=XL&&xi<=XR;
+  const xs=S.xiL+S.vc*S.t;
+  for(const r of rows){
+    if(r.k==='comp'){
+      title(r,`The two component waves: k_1 = k_0 − σ_k and k_2 = k_0 + σ_k`);
+      const Y=frame(r,[-0.62,0.62],'u_1, u_2');clip(r);
+      for(let q=0;q<2;q++){const k=S.ks[q],om=S.ws[q];curve(i=>0.5*Math.cos(k*(xs+i*S.dxi)-om*S.t),Y,q?C.k2:C.k1,1.6);}
+      c.restore();
+    }
+    if(r.k==='snap'){
+      title(r,(beat?'Sum of the two waves: carrier wave in a beat':'Wave packet u(x, t) at the current time')+(camTxt?` · camera moves ${camTxt}`:''));
+      const Y=frame(r,[-1.18,1.18],'u');clip(r);
+      if(show.env){c.fillStyle=hexA(C.gr,0.12);c.beginPath();c.moveTo(Xi(0),Y(S.env[0]));for(let i=1;i<NS;i++)c.lineTo(Xi(i),Y(S.env[i]));for(let i=NS-1;i>=0;i--)c.lineTo(Xi(i),Y(-S.env[i]));c.closePath();c.fill();
+        curve(i=>S.env[i],Y,hexA(C.gr,0.7),1.2,[4,3]);curve(i=>-S.env[i],Y,hexA(C.gr,0.7),1.2,[4,3]);}
+      curve(i=>S.re[i],Y,C.wave,1.9);
+      if(show.mk){
+        const mg=S.mk.g,mp=S.mk.p;
+        if(inView(mg)){const px=X(mg),e=valAt(S.env,mg);c.strokeStyle=C.gr;c.lineWidth=1.3;c.setLineDash([3,3]);c.beginPath();c.moveTo(px,r.y0);c.lineTo(px,r.y0+r.h);c.stroke();c.setLineDash([]);
+          if(e!==null){c.fillStyle=C.gr;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.arc(px,Y(e),6.5,0,2*Math.PI);c.fill();c.stroke();}}
+        if(inView(mp)){const px=X(mp),u=valAt(S.re,mp);c.strokeStyle=hexA(C.ph,0.8);c.lineWidth=1.3;c.setLineDash([1.5,3]);c.beginPath();c.moveTo(px,r.y0);c.lineTo(px,r.y0+r.h);c.stroke();c.setLineDash([]);
+          if(u!==null){c.fillStyle=C.ph;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.moveTo(px,Y(u)-8);c.lineTo(px+7,Y(u));c.lineTo(px,Y(u)+8);c.lineTo(px-7,Y(u));c.closePath();c.fill();c.stroke();}}
+        c.restore();
+        // Pfeile: Geschwindigkeit relativ zur Kamera
+        const vmax=Math.max(Math.abs(S.vgE-S.vc),Math.abs(S.vpE-S.vc),1e-9),sc=70/vmax;
+        const arrow=(xi,v,yy,col,lab)=>{if(!inView(xi))return;const px=X(xi),len=(v-S.vc)*sc;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.2;
+          if(Math.abs(len)>4){const sg=Math.sign(len);c.beginPath();c.moveTo(px,yy);c.lineTo(px+len-sg*6,yy);c.stroke();c.beginPath();c.moveTo(px+len,yy);c.lineTo(px+len-sg*9,yy-5);c.lineTo(px+len-sg*9,yy+5);c.closePath();c.fill();
+            c.textBaseline='middle';rt(c,lab,px+len+sg*6,yy,sg>0?'left':'right',12,'600');}
+          else{c.beginPath();c.arc(px,yy,3.5,0,2*Math.PI);c.fill();c.textBaseline='middle';rt(c,lab+' (at rest in view)',px+8,yy,'left',12,'600');}};
+        clip(r);arrow(mg,S.vgE,r.y0+15,C.gr,beat?'Δω/Δk':'v_{gr}');
+        arrow(mp,S.vpE,r.y0+r.h-15,C.ph,beat?'ω̄/k̄':'v_{ph}');c.restore();
+      }else c.restore();
+    }
+    if(r.k==='xt'){
+      title(r,'Space-time diagram: dark stripes are wave crests, time runs upwards');
+      const r0=Math.max(0,S.nRows-S.NT),tb=r0*S.dtr,Ts=S.Tspan,Yt=t=>r.y0+r.h-(t-tb)/Ts*r.h;
+      c.fillStyle=C.stage;c.fillRect(L,r.y0,w,r.h);
+      ensureImg();c.imageSmoothingEnabled=true;
+      // Zeilen r0..nRows−1 liegen im Ringpuffer an Position NT−1−(r mod NT)
+      const seg=(ra,rb)=>{if(rb<ra)return;const ja=S.NT-1-(rb%S.NT),n=rb-ra+1,rh=r.h/S.NT;c.drawImage(S.img,0,ja,NS,n,L,Yt((rb+1)*S.dtr),w,n*rh);};
+      const rn=S.nRows-1;if(rn>=r0){const rw=Math.floor(r0/S.NT+1)*S.NT;if(rw<=rn){seg(r0,rw-1);seg(rw,rn);}else seg(r0,rn);}
+      // Achsen
+      c.font=`11px ${C.mono}`;c.textBaseline='middle';c.textAlign='right';
+      const tk=ticks(tb/S.T0,(tb+Ts)/S.T0,Math.max(3,Math.min(7,Math.floor(r.h/40))));
+      for(const v of tk.v){const yy=Yt(v*S.T0);c.strokeStyle=hexA(C.muted,0.25);c.lineWidth=1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,tk.st),L-6,yy);}
+      c.save();c.translate(14,r.y0+r.h/2);c.rotate(-Math.PI/2);c.fillStyle=C.muted;c.textBaseline='middle';rt(c,'time t (periods T_0)',0,0,'center',11);c.restore();
+      clip(r);
+      if(M.light){c.strokeStyle=C.light;c.lineWidth=1.6;c.setLineDash([7,5]);c.beginPath();const ta=tb,tz=tb+Ts;c.moveTo(X((1-S.vc)*ta),Yt(ta));c.lineTo(X((1-S.vc)*tz),Yt(tz));c.stroke();c.setLineDash([]);}
+      if(show.tr){const path=(tr,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();let pen=false;for(const p of tr){if(p===null||p[0]<tb){pen=false;continue;}const x=X(p[1]),yy=Yt(p[0]);pen?c.lineTo(x,yy):c.moveTo(x,yy);pen=true;}c.stroke();};
+        path(S.trG,C.stage,5);path(S.trG,C.gr,2.6);path(S.trP,C.stage,4.5);path(S.trP,C.ph,2.2);}
+      c.restore();
+      c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(L+0.5,r.y0+0.5,w-1,r.h-1);
+      if(M.light){const sl=1-S.vc,tz=tb+Ts;let px,py;
+        if(sl*tz<=XR){px=X(sl*tz)-4;py=r.y0+10;}else{px=L+w-6;py=Yt(XR/sl)+12;}
+        if(px>L+30&&py<r.y0+r.h-6){c.fillStyle=C.light;c.textBaseline='middle';rt(c,'light',px,py,'right',11,'600');}}
+    }
+  }
+  // x-Achse
+  const lr=rows[rows.length-1],xt=ticks(XL,XR,10);c.font=`11px ${C.mono}`;c.fillStyle=C.muted;c.textAlign='center';c.textBaseline='top';
+  for(const v of xt.v)c.fillText(tl(v,xt.st),X(v),lr.y0+lr.h+5);
+  c.textBaseline='top';const ul=M.ux[1];
+  rt(c,P.cam==='lab'?`position x (${ul})`:P.cam==='gr'?`co-moving position x − v_{gr} t (${ul})`:`co-moving position x − v_{ph} t (${ul})`,L+w/2,lr.y0+lr.h+20,'center',11);
+  layout={rows};
+}
+
+function drawDisp(){const cv=$('#disp');const {c,W,H}=ctxOf(cv);
+  const M=MED[P.med],k0=P.k0s[P.med],beat=P.mode==='beat',sk=P.b*k0,w0=M.w(k0),vg=M.dw(k0),vp=w0/k0;
+  const om=k=>P.lin?w0+vg*(k-k0):M.w(k);
+  const L=52,R=18,T=12,B=36,w=W-L-R,h=H-T-B,kM=M.kmax*1.1;
+  const X=k=>L+k/kM*w;
+  dispLayout={L,w,kM};
+  c.textBaseline='middle';
+  const axes=(yM,ylab,xlab)=>{const Y=v=>T+h-v/yM*h;c.font=`11px ${C.mono}`;c.textAlign='right';
+    const ty=ticks(0,yM,5);for(const v of ty.v){const yy=Y(v);c.strokeStyle=v===0?C.muted:C.grid;c.lineWidth=1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,ty.st),L-6,yy);}
+    const tx=ticks(0,kM,8);c.textAlign='center';c.textBaseline='top';for(const v of tx.v){const xx=X(v);c.strokeStyle=C.grid;c.beginPath();c.moveTo(xx,T);c.lineTo(xx,T+h);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,tx.st),xx,T+h+4);}
+    c.strokeStyle=C.line;c.strokeRect(L+0.5,T+0.5,w-1,h-1);c.fillStyle=C.muted;rt(c,xlab,L+w/2,T+h+19,'center',11);
+    c.save();c.translate(13,T+h/2);c.rotate(-Math.PI/2);c.textBaseline='middle';rt(c,ylab,0,0,'center',11);c.restore();return Y;};
+  const fcurve=(f,Y,col,lw,dash,k1=1e-4,k2=kM)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();let pen=false;
+    for(let i=0;i<=300;i++){const k=k1+(k2-k1)*i/300,v=f(k);if(!isFinite(v)){pen=false;continue;}const x=X(k),yy=Y(v);pen?c.lineTo(x,yy):c.moveTo(x,yy);pen=true;}c.stroke();c.setLineDash([]);};
+  const dot=(x,y,col,r=5)=>{c.fillStyle=col;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();c.stroke();};
+  if(dispView==='w'){
+    let yM=0;for(let i=0;i<=200;i++)yM=Math.max(yM,M.w(kM*i/200));for(const l of M.lines)if(l.h)yM=Math.max(yM,l.h*1.12);yM*=1.1;
+    const Y=axes(yM,M.aw[1],M.ak[1]);
+    c.save();c.beginPath();c.rect(L,T,w,h);c.clip();
+    if(!beat){c.fillStyle=hexA(C.gr,0.14);c.beginPath();c.moveTo(X(k0-4*sk),Y(0));for(let i=0;i<=80;i++){const k=k0+(-4+8*i/80)*sk;c.lineTo(X(k),Y(0)-0.22*h*Math.exp(-Math.pow((k-k0)/sk,2)/2));}c.lineTo(X(k0+4*sk),Y(0));c.closePath();c.fill();}
+    for(const l of M.lines){c.fillStyle=C.muted;
+      if(l.h){const yy=Y(l.h);c.strokeStyle=C.muted;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.setLineDash([]);c.textBaseline='bottom';rt(c,l.lab,L+w-6,yy-2,'right',11);}
+      else{fcurve(l.f,Y,M.light&&l.lab.includes('ck')?C.light:C.muted,1.2,[5,4]);let kk=kM;for(let i=200;i>=0;i--){const k=kM*i/200;if(l.f(k)<yM*0.93){kk=k;break;}}c.fillStyle=M.light&&l.lab.includes('ck')?C.light:C.muted;c.textBaseline='bottom';rt(c,l.lab,X(kk)-4,Y(l.f(kk))-3,'right',11);}}
+    if(P.lin)fcurve(M.w,Y,hexA(C.ink,0.35),1.4);
+    fcurve(om,Y,C.ink,2.2);
+    // Sekante (Phase) und Tangente (Gruppe)
+    const kb=k0,wb=beat?0.5*(om(k0-sk)+om(k0+sk)):w0,sp=wb/kb;
+    c.strokeStyle=C.ph;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),Y(0));const ke=Math.min(kM,yM/sp);c.lineTo(X(ke),Y(sp*ke));c.stroke();
+    if(beat){const k1=k0-sk,k2=k0+sk,w1=om(k1),w2=om(k2),s=(w2-w1)/(k2-k1);
+      c.strokeStyle=hexA(C.muted,0.9);c.lineWidth=1.2;c.setLineDash([2,3]);c.beginPath();c.moveTo(X(0),Y(w0-vg*k0));c.lineTo(X(kM),Y(w0+vg*(kM-k0)));c.stroke();c.setLineDash([]);
+      c.strokeStyle=C.gr;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),Y(w1-s*k1));c.lineTo(X(kM),Y(w1+s*(kM-k1)));c.stroke();
+      dot(X(k1),Y(w1),C.k1,5.5);dot(X(k2),Y(w2),C.k2,5.5);dot(X(kb),Y(wb),C.ink,3.5);}
+    else{c.strokeStyle=C.gr;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),Y(w0-vg*k0));c.lineTo(X(kM),Y(w0+vg*(kM-k0)));c.stroke();dot(X(k0),Y(w0),C.ink,5.5);}
+    c.restore();
+    $('#dispNote').innerHTML=beat?`<span class="cph">Secant</span> from the origin to the midpoint of the chord: slope ω̄/k̄ = ${num(sp)}. <span class="cgr">Chord</span> through both waves: slope Δω/Δk = ${num((om(k0+sk)-om(k0-sk))/(2*sk))}. Dotted: tangent at k₀ (dω/dk = ${num(vg)}).`
+      :`<span class="cph">Secant</span> from the origin: slope v<sub>ph</sub> = ω/k = ${num(vp)}. <span class="cgr">Tangent</span>: slope v<sub>gr</sub> = dω/dk = ${num(vg)}. The blue bell shows the spectrum of the packet.`+(P.lin?' Grey: the true dispersion relation.':'');
+  }else{
+    const vpF=k=>om(k)/k,vgF=k=>P.lin?vg:M.dw(k);
+    let yM=1.35*Math.max(vp,vg,vpF(M.kmax),vgF(M.kmax),M.light?1:0);yM=Math.min(yM,Math.max(vp,vg)*2.2+0.2);
+    const Y=axes(yM,'v ('+M.uv[1]+')',M.ak[1]);
+    c.save();c.beginPath();c.rect(L,T,w,h);c.clip();
+    if(M.light){const yy=Y(1);c.strokeStyle=C.light;c.lineWidth=1.2;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.setLineDash([]);c.fillStyle=C.light;c.textBaseline='bottom';rt(c,'c',L+w-6,yy-2,'right',11,'600');}
+    c.strokeStyle=C.muted;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(X(k0),T);c.lineTo(X(k0),T+h);c.stroke();c.setLineDash([]);
+    fcurve(vpF,Y,C.ph,2.2,null,M.kmin*0.3);fcurve(vgF,Y,C.gr,2.2,null,1e-3);
+    dot(X(k0),Y(vp),C.ph,5);dot(X(k0),Y(vg),C.gr,5);
+    c.restore();
+    c.textBaseline='middle';c.fillStyle=C.ph;rt(c,'v_{ph}',X(k0)+8,Math.max(T+8,Y(vp))-8,'left',12,'600');c.fillStyle=C.gr;rt(c,'v_{gr}',X(k0)+8,Math.min(T+h-8,Y(vg))+9,'left',12,'600');
+    $('#dispNote').innerHTML=`<span class="cph">v<sub>ph</sub>(k)</span> and <span class="cgr">v<sub>gr</sub>(k)</span>. Where v<sub>ph</sub> decreases with k, v<sub>gr</sub> &lt; v<sub>ph</sub>; where v<sub>ph</sub> increases, v<sub>gr</sub> &gt; v<sub>ph</sub> (v<sub>gr</sub> = v<sub>ph</sub> + k dv<sub>ph</sub>/dk).`;
+  }
+}
+let dispLayout=null,dragging=false;
+function setK0FromX(px){if(!dispLayout)return;const M=MED[P.med];let k=(px-dispLayout.L)/dispLayout.w*dispLayout.kM;k=Math.max(M.kmin,Math.min(M.kmax,k));
+  k=Math.round(k/M.kst)*M.kst;P.k0s[P.med]=+k.toFixed(4);$('#p-k0').value=P.k0s[P.med];showVals();scheduleReset();}
+const dcv=$('#disp');
+dcv.addEventListener('pointerdown',e=>{dragging=true;dcv.setPointerCapture(e.pointerId);setK0FromX(e.clientX-dcv.getBoundingClientRect().left);});
+dcv.addEventListener('pointermove',e=>{if(dragging)setK0FromX(e.clientX-dcv.getBoundingClientRect().left);});
+['pointerup','pointercancel'].forEach(ev=>dcv.addEventListener(ev,()=>{dragging=false;}));
+dcv.addEventListener('keydown',e=>{const ik=$('#p-k0');if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.key==='ArrowRight'?ik.stepUp():ik.stepDown();ik.dispatchEvent(new Event('input'));}});
+
+function phaseText(){if(!S)return '';const d=S.vpE-S.vgE,rel=Math.abs(d)/S.vpE;
+  if(rel<0.005)return '<b>v<sub>ph</sub> = v<sub>gr</sub>:</b> wave crests and packet travel together. The packet keeps its shape.';
+  const pk=S.beat?'the beat':'the packet';
+  if(d>0)return `<b>v<sub>ph</sub> &gt; v<sub>gr</sub>:</b> the wave crests travel faster than ${pk}. They appear at the back, move forward and vanish there.`;
+  return `<b>v<sub>ph</sub> &lt; v<sub>gr</sub>:</b> ${pk[0].toUpperCase()+pk.slice(1)} overtakes the wave crests. They appear at the front, move backward and vanish there.`;}
+function drawAll(){if(!S)return;if(readColors()&&S.img){S.img=null;}
+  $('#tm').textContent='t = '+NF(1).format(S.t/S.T0)+' periods';
+  $('#ph').innerHTML=phaseText();
+  drawMain();drawDisp();}
+
+function sw(col,dash,fill){return `<svg width="22" height="10" aria-hidden="true">${fill?`<rect x="1" y="1" width="20" height="8" fill="${fill}"/>`:`<line x1="1" y1="5" x2="21" y2="5" stroke="${col}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''}/>`}</svg>`;}
+function sym(col,shape){return `<svg width="14" height="14" aria-hidden="true">${shape==='d'?`<path d="M7 1 L13 7 L7 13 L1 7 Z" fill="${col}"/>`:`<circle cx="7" cy="7" r="5" fill="${col}"/>`}</svg>`;}
+function buildLegend(){const beat=P.mode==='beat',items=[];
+  if(beat&&show.comp)items.push([sw('var(--c-k1)'),'Wave 1'],[sw('var(--c-k2)'),'Wave 2']);
+  items.push([sw('var(--c-wave)'),beat?'Sum':'Wave u(x, t)']);
+  if(show.env)items.push([sw(null,null,'color-mix(in srgb, var(--c-gr) 20%, transparent)'),'Envelope']);
+  if(show.mk)items.push([sym('var(--c-ph)','d'),'Wave crest (moves at v<sub>ph</sub>)'],[sym('var(--c-gr)'),'Maximum of the envelope (moves at v<sub>gr</sub>)']);
+  if(MED[P.med].light)items.push([sw('var(--c-light)','7 5'),'Light signal (c)']);
+  $('#legend').innerHTML=items.map(([s,t])=>`<span>${s}<em class="lt">${t}</em></span>`).join('');}
+
+/* ----- Schleife ----- */
+let lastTs=0,lastTab=0;
+function frameLoop(ts){
+  const dt=lastTs?Math.min(0.05,(ts-lastTs)/1000):0;lastTs=ts;
+  if(running&&S){
+    const dtt=tempo*S.T0*dt;S.t+=dtt;
+    addRows(40);computeNow();track(S,dtt);
+    if(finished(S)){S=createRun(runParams());computeNow();}
+    drawAll();
+    if(ts-lastTab>250){updateTable();lastTab=ts;}
+  }
+  requestAnimationFrame(frameLoop);}
+
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);drawAll();}
+new ResizeObserver(resize).observe($('.plotbox'));new ResizeObserver(resize).observe($('#disp').parentElement);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+readColors();buildControls();sync();setTempo(2.5);reset();setRunning(true);
+requestAnimationFrame(frameLoop);
+</script>
+
+</body>
+</html>

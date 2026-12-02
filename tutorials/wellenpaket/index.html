@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interaktive Visualisierung: Phasen- und Gruppengeschwindigkeit an Schwebung und Wellenpaket in Vakuum, EM-Welle im Plasma, Langmuir-, Ionenschall- und Whistlerwelle, mit Dispersionsdiagramm und Raum-Zeit-Diagramm.">
+<title>Phasen- und Gruppengeschwindigkeit – Tutorials – Ref4EP</title>
+<link rel="alternate" hreflang="de" href="https://www.ref4ep.de/tutorials/wellenpaket/">
+<link rel="alternate" hreflang="en" href="https://www.ref4ep.de/en/tutorials/wellenpaket/">
+<style>
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+:root{
+  /* Layout: links Medium und Paket, Mitte Momentaufnahme + Raum-Zeit-Diagramm, darunter Dispersionsdiagramm und Werte, rechts Physik */
+  --bg:#e9edf1; --panel:#fbfcfd; --ink:#14202b; --muted:#566573; --line:#d2dae1; --stage:#ffffff; --grid:#e8edf1; --band:#dde4ea;
+  --accent:#0b6767; --accent-soft:#d9eeec; --on-accent:#ffffff;
+  --c-wave:#14202b; --c-ph:#c2410c; --c-gr:#1f5fc2; --c-k1:#7b3aa6; --c-k2:#2c8540; --c-light:#9a7a2c; --c-neg:#0a7f93;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-math:"Source Serif 4",Cambria,"Times New Roman",serif;
+  --r:7px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b; --band:#1c2933;
+    --accent:#47b6ae; --accent-soft:#15302e; --on-accent:#06110f;
+    --c-wave:#e1e8ed; --c-ph:#f2884b; --c-gr:#62a1ff; --c-k1:#c48cf0; --c-k2:#5cc46a; --c-light:#d9b45a; --c-neg:#3cc3d8; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b; --band:#1c2933;
+  --accent:#47b6ae; --accent-soft:#15302e; --on-accent:#06110f;
+  --c-wave:#e1e8ed; --c-ph:#f2884b; --c-gr:#62a1ff; --c-k1:#c48cf0; --c-k2:#5cc46a; --c-light:#d9b45a; --c-neg:#3cc3d8; color-scheme:dark;
+}
+.r4bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;font-size:12.5px;color:var(--muted)}
+.r4bar a{color:var(--accent);text-decoration:none}.r4bar a:hover{text-decoration:underline}
+.r4bar .lang{margin-left:auto}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+.wrap{max-width:1720px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-block:16px 12px}
+header.top h1{font-family:var(--f-head);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0}
+header.top .sub{color:var(--muted);margin:0}
+header.top .units{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.app{display:grid;gap:14px;grid-template-columns:272px minmax(0,1fr) 350px;grid-template-areas:"params stage info";align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.params{grid-area:params;padding:12px 14px 14px}
+.stage{grid-area:stage;min-width:0;display:flex;flex-direction:column;gap:10px}
+.info{grid-area:info;padding:16px 18px;min-width:0}
+h2.lab{font-family:var(--f-head);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 8px}
+/* Regler */
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.seg button{all:unset;text-align:center;padding:6px 2px;cursor:pointer;font-size:12.5px;font-weight:500;line-height:1.2}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.mlist button{all:unset;cursor:pointer;padding:5px 9px;display:flex;flex-direction:column;gap:0;line-height:1.3}
+.mlist button+button{border-top:1px solid var(--line)}
+.mlist button b{font-weight:500;font-size:13px}
+.mlist button span{font-family:var(--f-math);font-size:12.5px;color:var(--muted)}
+.mlist button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.mlist button[aria-pressed="true"] span{color:var(--on-accent);opacity:.85}
+.mlist button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ctl{display:flex;flex-direction:column;gap:2px;margin-bottom:11px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl label{font-weight:500}
+.ctl label i,.m i{font-family:var(--f-math);font-style:italic;font-size:1.08em}
+.ctl output{white-space:nowrap;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--accent);min-width:44px;text-align:center}
+.ctl .hint{font-size:11.5px;color:var(--muted);line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.ctl .val{display:flex;align-items:center;gap:4px}
+.stp{all:unset;box-sizing:border-box;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:5px;cursor:pointer;font-family:var(--f-mono);font-size:14px;line-height:1;color:var(--ink);user-select:none;touch-action:manipulation}
+.stp:hover{border-color:var(--accent);color:var(--accent)}
+.stp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px;cursor:pointer;user-select:none;line-height:1.35}
+label.chk input{accent-color:var(--accent);margin:2px 0 0}
+.params label.chk{margin:-2px 0 12px}
+.ctl-tip{font-size:11.5px;color:var(--muted);margin:2px 0 10px;line-height:1.4}
+.ctl-tip kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--panel)}
+.sep{border:0;border-top:1px solid var(--line);margin:14px 0 12px}
+.btn{font:inherit;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+select.sel{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;margin-bottom:8px}
+dl.kz{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:13px}
+dl.kz dt{color:var(--muted)}
+dl.kz dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.kznote{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.4}
+/* Bühne */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.toolbar label.chk{align-items:center}
+.toolbar label.chk input{margin:0}
+.plotbox{border:1px solid var(--line);border-radius:var(--r);background:var(--stage);padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.status{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.status .tm{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.status .ph{font-size:13px;color:var(--muted)}
+.status .ph b{color:var(--ink);font-weight:600}
+.plots{position:relative;height:clamp(540px,72vh,840px)}
+.plots canvas,.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{flex:none}
+.legend .lt{font-style:normal}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.transport .tempo{display:flex;align-items:center;gap:8px;flex:1;min-width:220px}
+.transport .tempo input{flex:1}
+.transport output{font-family:var(--f-mono);font-size:12.5px;min-width:120px;color:var(--muted)}
+.below{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.chartbox,.numbox{padding:10px 12px;min-width:0}
+.chartbox .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.chartbox .head h2.lab{margin:0}
+.chartbox .seg{margin:0;min-width:150px}
+.chartwrap{position:relative;height:270px}
+.chartwrap canvas{cursor:ew-resize;touch-action:none}
+.chartwrap canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.chartnote{font-size:11.5px;color:var(--muted);margin-top:4px;min-height:1.2em}
+.numbox .tw{overflow-x:auto}
+table.num{border-collapse:collapse;width:100%;font-size:12.5px}
+table.num th,table.num td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.num th:first-child,table.num td:first-child{text-align:left;white-space:normal}
+table.num thead th{font-weight:600;font-size:11.5px;color:var(--muted);vertical-align:bottom}
+table.num td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+table.num td:first-child{font-family:var(--f-ui)}
+table.num td.sim{font-weight:500}
+table.num td.th{color:var(--muted)}
+table.num i{font-family:var(--f-math)}
+.numnote{font-size:11.5px;color:var(--muted);margin-top:6px}
+/* Info */
+.info h3{font-family:var(--f-head);font-weight:600;font-size:22px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.info p{margin:0 0 10px;max-width:65ch}
+.info b{font-weight:600}
+.info a{color:var(--accent)}
+.formula{font-family:var(--f-math);font-size:17px;line-height:1.55;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 2px;margin:4px 0 12px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.formula i{font-style:italic}
+.formula small{font-family:var(--f-ui);font-size:12px;color:var(--muted)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.15;margin:0 2px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.sqrt{display:inline-flex;align-items:center}
+.sqrt>span{border-top:1px solid currentColor;padding-top:2px;margin-left:1px}
+.info h4{font-family:var(--f-head);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 6px}
+.m{font-family:var(--f-math)}
+.cph{color:var(--c-ph);font-weight:600}
+.cgr{color:var(--c-gr);font-weight:600}
+.foot{font-size:12px;color:var(--muted);margin-top:14px;max-width:110ch}
+details.model summary{cursor:pointer;font-weight:500;color:var(--ink)}
+details.model p{margin:6px 0 0}
+@media (max-width:1280px){
+  .app{grid-template-columns:272px minmax(0,1fr);grid-template-areas:"params stage" "info info"}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "params" "info"}
+  .below{grid-template-columns:minmax(0,1fr)}
+  .plots{height:clamp(560px,150vw,760px)}
+  header.top .units{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="r4bar" aria-label="Ref4EP"><a href="/">Ref4EP</a><span aria-hidden="true">/</span><a href="/tutorials/">Tutorials</a><span aria-hidden="true">/</span><span>Phasen- und Gruppengeschwindigkeit</span><a class="lang" href="/en/tutorials/wellenpaket/" hreflang="en" lang="en" title="English">EN</a></nav>
+<header class="top">
+  <h1>Wellenpaketlabor</h1>
+  <p class="sub">Phasen- und Gruppengeschwindigkeit: wie schnell die Wellenberge laufen und wie schnell das Paket</p>
+  <span class="units" id="unitsHead"></span>
+</header>
+
+<div class="app">
+  <section class="panel params" aria-label="Parameter">
+    <h2 class="lab">Medium und Dispersion</h2>
+    <div class="mlist" id="mlist" role="group" aria-label="Medium"></div>
+    <h2 class="lab">Welle</h2>
+    <div class="seg" style="--n:2" id="segMode" role="group" aria-label="Wellenform">
+      <button type="button" data-v="beat">Zwei Wellen</button><button type="button" data-v="pack">Wellenpaket</button>
+    </div>
+    <div class="ctl" id="w-k0">
+      <div class="row"><label for="p-k0" id="lab-k0"></label><span class="val"><button type="button" class="stp" data-d="-1" aria-label="verringern">−</button><output id="o-k0"></output><button type="button" class="stp" data-d="1" aria-label="erhöhen">+</button></span></div>
+      <input type="range" id="p-k0"><div class="hint" id="hint-k0"></div>
+    </div>
+    <div class="ctl" id="w-b">
+      <div class="row"><label for="p-b">Spektralbreite <i>σ</i><sub><i>k</i></sub>/<i>k</i><sub>0</sub></label><span class="val"><button type="button" class="stp" data-d="-1" aria-label="verringern">−</button><output id="o-b"></output><button type="button" class="stp" data-d="1" aria-label="erhöhen">+</button></span></div>
+      <input type="range" id="p-b" min="0.03" max="0.25" step="0.005"><div class="hint" id="hint-b"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="p-lin"> <span><i class="m">ω</i>(<i class="m">k</i>) um <i class="m">k</i><sub>0</sub> linearisieren<br><span style="color:var(--muted);font-size:11.5px">alle Teilwellen erhalten dieselbe Gruppen­geschwindigkeit: kein Zerfließen</span></span></label>
+    <h2 class="lab">Kamera</h2>
+    <div class="seg" style="--n:3" id="segCam" role="group" aria-label="Kamera">
+      <button type="button" data-v="lab">ruhend</button><button type="button" data-v="gr">mit <i class="m">v</i><sub>gr</sub></button><button type="button" data-v="ph">mit <i class="m">v</i><sub>ph</sub></button>
+    </div>
+    <p class="ctl-tip">Im Dispersions­diagramm unten lässt sich <i class="m">k</i><sub>0</sub> mit der Maus verschieben. <kbd>Leertaste</kbd>: Start/Pause, <kbd>R</kbd>: Neustart.</p>
+    <button class="btn" type="button" id="defaults">Standardwerte</button>
+    <hr class="sep">
+    <h2 class="lab">Kennzahlen in SI-Einheiten</h2>
+    <select class="sel" id="example" aria-label="Beispielplasma für die Umrechnung in SI-Einheiten"></select>
+    <dl class="kz" id="kz"></dl>
+    <p class="kznote" id="kzNote"></p>
+  </section>
+
+  <main class="stage">
+    <div class="toolbar">
+      <label class="chk"><input type="checkbox" id="o-env" checked> Einhüllende</label>
+      <label class="chk"><input type="checkbox" id="o-mk" checked> Marker</label>
+      <label class="chk"><input type="checkbox" id="o-tr" checked> Bahnen im Raum-Zeit-Diagramm</label>
+      <label class="chk" id="chk-comp"><input type="checkbox" id="o-comp" checked> Teilwellen</label>
+    </div>
+    <div class="plotbox">
+      <div class="status"><span class="tm" id="tm"></span><span class="ph" id="ph" aria-live="polite"></span></div>
+      <div class="plots"><canvas id="main" aria-label="Momentaufnahme der Welle mit Einhüllender und Markern für Phasen- und Gruppengeschwindigkeit, darunter das Raum-Zeit-Diagramm"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="transport">
+      <button class="btn primary" type="button" id="play">Pause</button>
+      <button class="btn" type="button" id="restart">Neustart</button>
+      <div class="tempo"><label for="tempo">Tempo</label><input type="range" id="tempo" min="0" max="100" step="1"><output id="tempoOut"></output></div>
+    </div>
+    <div class="below">
+      <div class="panel chartbox">
+        <div class="head">
+          <h2 class="lab" id="dispTitle">Dispersionsdiagramm</h2>
+          <div class="seg" style="--n:2" id="segDisp" role="group" aria-label="Diagramm">
+            <button type="button" data-v="w"><i class="m">ω</i>(<i class="m">k</i>)</button><button type="button" data-v="v"><i class="m">v</i>(<i class="m">k</i>)</button>
+          </div>
+        </div>
+        <div class="chartwrap"><canvas id="disp" tabindex="0" aria-label="Dispersionsdiagramm. Ziehen oder Pfeiltasten verschieben die Wellenzahl k0."></canvas></div>
+        <div class="chartnote" id="dispNote"></div>
+      </div>
+      <div class="panel numbox">
+        <h2 class="lab">Theorie und Animation</h2>
+        <div class="tw"><table class="num" id="numtab"></table></div>
+        <div class="numnote" id="numNote"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel info" id="info">
+    <h3>Zwei Geschwindigkeiten einer Welle</h3>
+    <p>Eine Welle hat eine Wellenzahl <i class="m">k</i> = 2π/<i class="m">λ</i> und eine Kreisfrequenz <i class="m">ω</i> = 2π/<i class="m">T</i>. Wie beide zusammenhängen, legt das Medium fest: die <b>Dispersionsrelation</b> <i class="m">ω</i>(<i class="m">k</i>).</p>
+    <p>Die <span class="cph">Phasengeschwindigkeit</span> ist die Geschwindigkeit eines Punktes fester Phase, zum Beispiel eines Wellenberges. Die <span class="cgr">Gruppengeschwindigkeit</span> ist die Geschwindigkeit der Einhüllenden, also des Pakets als Ganzem. Mit ihr laufen Energie und Information.</p>
+    <div class="formula">
+      <div><i>v</i><sub>ph</sub> = <span class="frac"><span><i>ω</i></span><span><i>k</i></span></span> &nbsp;&nbsp;&nbsp; <i>v</i><sub>gr</sub> = <span class="frac"><span>d<i>ω</i></span><span>d<i>k</i></span></span></div>
+      <div style="font-size:15px">cos(<i>k</i><sub>1</sub><i>x</i> − <i>ω</i><sub>1</sub><i>t</i>) + cos(<i>k</i><sub>2</sub><i>x</i> − <i>ω</i><sub>2</sub><i>t</i>)<br>= 2 cos(<span class="frac"><span>Δ<i>k</i></span><span>2</span></span><i>x</i> − <span class="frac"><span>Δ<i>ω</i></span><span>2</span></span><i>t</i>) · cos(<i>k̄x</i> − <i>ω̄t</i>)<small>Einhüllende läuft mit Δ<i>ω</i>/Δ<i>k</i>, Träger mit <i>ω̄</i>/<i>k̄</i></small></div>
+      <div><i>v</i><sub>gr</sub> = <i>v</i><sub>ph</sub> + <i>k</i> <span class="frac"><span>d<i>v</i><sub>ph</sub></span><span>d<i>k</i></span></span> &nbsp;&nbsp; <small>beide gleich, wenn <i>v</i><sub>ph</sub> nicht von <i>k</i> abhängt</small></div>
+    </div>
+    <p><b>Zwei Wellen:</b> Überlagert man zwei Wellen mit leicht verschiedenem <i class="m">k</i>, entsteht eine Schwebung. Ihre Einhüllende läuft mit Δ<i class="m">ω</i>/Δ<i class="m">k</i>, im Grenzfall Δ<i class="m">k</i> → 0 also mit d<i class="m">ω</i>/d<i class="m">k</i>. <b>Wellenpaket:</b> Viele Teilwellen mit Wellenzahlen um <i class="m">k</i><sub>0</sub> löschen sich überall aus, außer in einem Bereich der Breite ≈ 1/<i class="m">σ</i><sub><i class="m">k</i></sub>.</p>
+    <p><b>Im Dispersionsdiagramm</b> ist <span class="cph">v<sub>ph</sub></span> die Steigung der <i>Sekante</i> vom Ursprung zum Punkt (<i class="m">k</i><sub>0</sub>, <i class="m">ω</i><sub>0</sub>), <span class="cgr">v<sub>gr</sub></span> die Steigung der <i>Tangente</i>. Nur auf einer Ursprungsgeraden fallen beide zusammen.</p>
+    <h4 id="medHead">Das Medium</h4>
+    <div id="medText"></div>
+    <section id="vakBox" hidden>
+      <h4>Warum laufen die Berge mit dem Paket mit?</h4>
+      <p>Im Vakuum gilt <i class="m">ω</i> = <i class="m">ck</i>. <b>Alle</b> Teilwellen laufen deshalb mit derselben Geschwindigkeit <i class="m">c</i>, unabhängig von ihrer Wellenlänge. Wenn alle Bausteine gleich schnell sind, verschiebt sich ihre Summe als starres Ganzes: Paket, Einhüllende und die Wellenberge darin laufen gemeinsam mit <i class="m">c</i>. Es gilt <i class="m">v</i><sub>ph</sub> = <i class="m">v</i><sub>gr</sub> = <i class="m">c</i>, zwischen Bergen und Einhüllender gibt es keine Relativbewegung.</p>
+    </section>
+  </aside>
+</div>
+<details class="foot model">
+  <summary>Modell</summary>
+  <p>Lineare Superposition ebener Wellen u(x, t) = Re Σ<sub>j</sub> A<sub>j</sub> exp[i(k<sub>j</sub>x − ω(k<sub>j</sub>)t)], exakt ausgewertet mit der gewählten Dispersionsrelation. Zwei Wellen: k<sub>1,2</sub> = k<sub>0</sub> ∓ σ<sub>k</sub> mit gleicher Amplitude. Wellenpaket: 161 Teilwellen mit gaußförmigem Spektrum A(k) ∝ exp[−(k − k<sub>0</sub>)²/(2σ<sub>k</sub>²)] im Bereich k<sub>0</sub> ± 3,5 σ<sub>k</sub>; das Paket hat zur Zeit t = 0 die Einhüllende exp(−x²σ<sub>k</sub>²/2) und die Amplitude 1. Dämpfung (Stöße, Landau-Dämpfung) ist nicht enthalten. Die Marker werden in der Animation verfolgt: Der Gruppenmarker sitzt auf dem Maximum der Einhüllenden |Σ A<sub>j</sub> e<sup>iφ<sub>j</sub></sup>|, der Phasenmarker auf einem Wellenberg. Verlässt der markierte Berg das Paket, springt der Marker auf einen neuen Berg am anderen Ende. Die Messwerte in der Tabelle sind Ausgleichsgeraden durch die Markerbahnen der letzten zwei Perioden. Breite des Pakets: σ<sub>x</sub>(t) = σ<sub>x0</sub>√(1 + (ω″σ<sub>k</sub>²t)²) mit σ<sub>x0</sub> = 1/σ<sub>k</sub> (quadratische Näherung). Normierung: EM-Welle Längen in c/ω<sub>p</sub>, Zeiten in 1/ω<sub>p</sub>; Langmuir-Welle λ<sub>D</sub> und 1/ω<sub>p</sub> mit v<sub>th</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>e</sub>); Ionenschall λ<sub>D</sub> und 1/ω<sub>pi</sub> mit c<sub>s</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>i</sub>) und kalten Ionen; Whistler c/ω<sub>pe</sub> und 1/ω<sub>ce</sub> (Ausbreitung parallel zu B, ω<sub>pe</sub> ≫ ω<sub>ce</sub>, Ionenbewegung vernachlässigt).</p>
+</details>
+</div>
+
+<script>
+/*CORE-START*/
+// Dimensionslose Dispersionsrelationen. Jede Zeile: ω(k), dω/dk, d²ω/dk² und die Einheiten.
+const MED={
+  vak:{name:'Vakuum (zum Vergleich)',sub:'<i>ω</i> = <i>ck</i>',w:k=>k,dw:k=>1,d2:k=>0,kmin:0.3,kmax:3,k0:1,kst:0.01,
+    ux:['<i>L</i>','L'],ut:['<i>L</i>/<i>c</i>','L/c'],uv:['<i>c</i>','c'],ak:['<i>kL</i>','k L'],aw:['<i>ωL</i>/<i>c</i>','ω L/c'],uw:'<i>c</i>/<i>L</i>',
+    light:true,lines:[],T0lab:'Perioden'},
+  em:{name:'EM-Welle im Plasma',sub:'<i>ω</i>² = <i>ω</i><sub>p</sub>² + <i>c</i>²<i>k</i>²',w:k=>Math.sqrt(1+k*k),dw:k=>k/Math.sqrt(1+k*k),d2:k=>Math.pow(1+k*k,-1.5),kmin:0.15,kmax:3,k0:0.75,kst:0.01,
+    ux:['<i>c</i>/<i>ω</i><sub>p</sub>','c/ω_p'],ut:['1/<i>ω</i><sub>p</sub>','1/ω_p'],uv:['<i>c</i>','c'],ak:['<i>kc</i>/<i>ω</i><sub>p</sub>','k c/ω_p'],aw:['<i>ω</i>/<i>ω</i><sub>p</sub>','ω/ω_p'],uw:'<i>ω</i><sub>p</sub>',
+    light:true,lines:[{h:1,lab:'ω_p'},{f:k=>k,lab:'ω = ck'}]},
+  lang:{name:'Langmuir-Welle',sub:'<i>ω</i>² = <i>ω</i><sub>p</sub>² + 3<i>k</i>²<i>v</i><sub>th</sub>²',w:k=>Math.sqrt(1+3*k*k),dw:k=>3*k/Math.sqrt(1+3*k*k),d2:k=>3*Math.pow(1+3*k*k,-1.5),kmin:0.05,kmax:0.6,k0:0.3,kst:0.005,
+    ux:['<i>λ</i><sub>D</sub>','λ_D'],ut:['1/<i>ω</i><sub>p</sub>','1/ω_p'],uv:['<i>v</i><sub>th</sub>','v_th'],ak:['<i>kλ</i><sub>D</sub>','k λ_D'],aw:['<i>ω</i>/<i>ω</i><sub>p</sub>','ω/ω_p'],uw:'<i>ω</i><sub>p</sub>',
+    light:false,lines:[{h:1,lab:'ω_p'},{f:k=>Math.sqrt(3)*k,lab:'ω = √3 k v_th'}]},
+  ia:{name:'Ionenschallwelle',sub:'<i>ω</i> = <i>kc</i><sub>s</sub> / √(1 + <i>k</i>²<i>λ</i><sub>D</sub>²)',w:k=>k/Math.sqrt(1+k*k),dw:k=>Math.pow(1+k*k,-1.5),d2:k=>-3*k*Math.pow(1+k*k,-2.5),kmin:0.1,kmax:3,k0:0.8,kst:0.01,
+    ux:['<i>λ</i><sub>D</sub>','λ_D'],ut:['1/<i>ω</i><sub>pi</sub>','1/ω_pi'],uv:['<i>c</i><sub>s</sub>','c_s'],ak:['<i>kλ</i><sub>D</sub>','k λ_D'],aw:['<i>ω</i>/<i>ω</i><sub>pi</sub>','ω/ω_pi'],uw:'<i>ω</i><sub>pi</sub>',
+    light:false,lines:[{h:1,lab:'ω_pi'},{f:k=>k,lab:'ω = k c_s'}]},
+  wh:{name:'Whistler',sub:'<i>ω</i> = <i>ω</i><sub>ce</sub><i>k</i>²<i>c</i>² / (<i>k</i>²<i>c</i>² + <i>ω</i><sub>pe</sub>²)',w:k=>k*k/(1+k*k),dw:k=>2*k/((1+k*k)*(1+k*k)),d2:k=>2*(1-3*k*k)/Math.pow(1+k*k,3),kmin:0.15,kmax:3,k0:0.5,kst:0.01,
+    ux:['<i>c</i>/<i>ω</i><sub>pe</sub>','c/ω_pe'],ut:['1/<i>ω</i><sub>ce</sub>','1/ω_ce'],uv:['<i>cω</i><sub>ce</sub>/<i>ω</i><sub>pe</sub>','c ω_ce/ω_pe'],ak:['<i>kc</i>/<i>ω</i><sub>pe</sub>','k c/ω_pe'],aw:['<i>ω</i>/<i>ω</i><sub>ce</sub>','ω/ω_ce'],uw:'<i>ω</i><sub>ce</sub>',
+    light:false,lines:[{h:1,lab:'ω_ce'},{f:k=>k*k,lab:'ω ∝ k²'}]}
+};
+const MKEYS=['vak','em','lang','ia','wh'];
+const NS=800, NPK=161;
+
+// Ein Lauf: Teilwellen, Fenster, Raum-Zeit-Puffer, Marker
+function createRun(P){
+  const M=MED[P.med],k0=P.k0,sk=P.b*k0,w0=M.w(k0),vg=M.dw(k0),vp=w0/k0,lam=2*Math.PI/k0,T0=2*Math.PI/w0;
+  const beta=P.lin?0:M.d2(k0), om=k=>P.lin?w0+vg*(k-k0):M.w(k);
+  const S={P,M,k0,sk,w0,vg,vp,lam,T0,beta,t:0,beat:P.mode==='beat'};
+  let ks=[],As=[];
+  if(S.beat){ks=[k0-sk,k0+sk];As=[0.5,0.5];}
+  else{let s=0;for(let j=0;j<NPK;j++){const q=(-3.5+7*j/(NPK-1))*sk;ks.push(k0+q);const g=Math.exp(-q*q/(2*sk*sk));As.push(g);s+=g;}As=As.map(a=>a/s);}
+  S.ks=Float64Array.from(ks);S.As=Float64Array.from(As);S.ws=Float64Array.from(ks.map(om));
+  if(S.beat){S.vgE=(S.ws[1]-S.ws[0])/(2*sk);S.vpE=0.5*(S.ws[0]+S.ws[1])/k0;S.Lb=Math.PI/sk;}
+  else{S.vgE=vg;S.vpE=vp;}
+  S.sx0=1/sk;
+  S.W=S.beat?Math.max(24*lam,2.5*S.Lb):Math.max(24*lam,9*S.sx0);
+  S.vc=P.cam==='gr'?S.vgE:P.cam==='ph'?S.vpE:0;
+  if(P.cam==='lab')S.xiL=S.beat?-0.15*S.W:-Math.min(3*S.sx0+lam,0.5*S.W);else S.xiL=-0.5*S.W;
+  S.xiR=S.xiL+S.W;S.dxi=S.W/(NS-1);
+  S.Tspan=Math.min(100*T0,Math.max(12*T0,S.W/Math.max(S.vgE,1e-6)));
+  S.NT=Math.round(Math.min(720,Math.max(150,6*S.Tspan/T0)));S.dtr=S.Tspan/S.NT;
+  S.rows=new Float32Array(S.NT*NS);S.nRows=0;
+  S.re=new Float64Array(NS);S.im=new Float64Array(NS);S.env=new Float64Array(NS);
+  S.rre=new Float64Array(NS);S.rim=new Float64Array(NS);
+  S.mk={g:0,p:0};S.trG=[];S.trP=[];S.hG=[];S.hP=[];S.vmG=null;S.vmP=null;S.jumps=0;
+  return S;
+}
+// Feld auf dem Fenstergitter zur Zeit t (Fensterkoordinate ξ = x − v_c t)
+function field(S,t,re,im){
+  re.fill(0);im.fill(0);const x0=S.xiL+S.vc*t,d=S.dxi,ks=S.ks,ws=S.ws,As=S.As;
+  for(let j=0;j<ks.length;j++){const A=As[j];if(A<1e-7)continue;const k=ks[j],ph=k*x0-ws[j]*t;
+    let pr=A*Math.cos(ph),pi=A*Math.sin(ph);const sr=Math.cos(k*d),si=Math.sin(k*d);
+    for(let i=0;i<NS;i++){re[i]+=pr;im[i]+=pi;const q=pr*sr-pi*si;pi=pr*si+pi*sr;pr=q;}}
+}
+const sigX=(S,t)=>S.sx0*Math.sqrt(1+Math.pow(S.beta*S.sk*S.sk*t,2));
+// lokales Maximum eines Gitterfelds nahe ξ (parabolisch verfeinert); null, wenn außerhalb
+function localMax(S,arr,xi,hw){
+  let a=Math.ceil((xi-hw-S.xiL)/S.dxi),b=Math.floor((xi+hw-S.xiL)/S.dxi);
+  if(xi<S.xiL||xi>S.xiR||b<1||a>NS-2)return null;const ca=a<1,cb=b>NS-2;a=Math.max(1,a);b=Math.min(NS-2,b);if(b<a)return null;
+  let m=a;for(let i=a+1;i<=b;i++)if(arr[i]>arr[m])m=i;
+  if((ca&&m===a)||(cb&&m===b))return null;          // Maximum liegt am Bildrand: nicht verfolgbar
+  const y0=arr[m-1],y1=arr[m],y2=arr[m+1],den=y0-2*y1+y2;let off=den<0?0.5*(y0-y2)/den:0;off=Math.max(-0.5,Math.min(0.5,off));
+  return S.xiL+(m+off)*S.dxi;
+}
+function fitSlope(h){const n=h.length;if(n<3)return null;let st=0,sx=0,stt=0,stx=0;
+  for(const p of h){st+=p[0];sx+=p[1];stt+=p[0]*p[0];stx+=p[0]*p[1];}const d=n*stt-st*st;return Math.abs(d)<1e-30?null:(n*stx-st*sx)/d;}
+// Zeitschritt: Marker verfolgen, springen lassen, Geschwindigkeiten messen
+function track(S,dt){
+  const t=S.t,mk=S.mk,vc=S.vc,lam=S.lam;
+  mk.g+=(S.vgE-vc)*dt;mk.p+=(S.vpE-vc)*dt;
+  const R=S.beat?0.8*Math.PI/(2*S.sk):1.6*sigX(S,t);
+  const g2=localMax(S,S.env,mk.g,S.beat?0.3*S.Lb:Math.max(0.4*sigX(S,t),lam/2));if(g2!==null)mk.g=g2;
+  let brokeG=false,brokeP=false;
+  if(S.beat){const m=0.06*S.W;let sh=0;while(mk.g+sh>S.xiR-m)sh-=S.Lb;while(mk.g+sh<S.xiL+m)sh+=S.Lb;
+    if(sh!==0){mk.g+=sh;const g3=localMax(S,S.env,mk.g,0.3*S.Lb);if(g3!==null)mk.g=g3;brokeG=true;
+      const p3=localMax(S,S.re,mk.g,lam/2);if(p3!==null){mk.p=p3;brokeP=true;}}}
+  const p2=localMax(S,S.re,mk.p,lam/4);if(p2!==null)mk.p=p2;
+  if(Math.abs(mk.p-mk.g)>R){const sg=Math.sign(mk.p-mk.g),tg=mk.g-sg*0.92*R;const p3=localMax(S,S.re,tg,lam/2);mk.p=p3!==null?p3:tg;brokeP=true;S.jumps++;}
+  if(brokeG){S.trG.push(null);S.hG=[];}
+  if(brokeP){S.trP.push(null);S.hP=[];}
+  S.trG.push([t,mk.g]);S.trP.push([t,mk.p]);
+  S.hG.push([t,mk.g]);
+  // Phasengeschwindigkeit nur nahe der Paketmitte messen (am Rand verschiebt das Zerfließen die Berge)
+  if(Math.abs(mk.p-mk.g)<(S.beat?0.25*Math.PI/S.sk:0.7*sigX(S,t)))S.hP.push([t,mk.p]);
+  const tw=2*S.T0;while(S.hG.length&&S.hG[0][0]<t-tw)S.hG.shift();while(S.hP.length&&S.hP[0][0]<t-tw)S.hP.shift();
+  const okG=S.hG.length>4&&S.hG[S.hG.length-1][0]-S.hG[0][0]>0.6*S.T0,okP=S.hP.length>4&&S.hP[S.hP.length-1][0]-S.hP[0][0]>0.6*S.T0;
+  if(okG){const v=fitSlope(S.hG);S.vmG=v===null?null:v+vc;}
+  if(okP){const v=fitSlope(S.hP);S.vmP=v===null?null:v+vc;}
+  const tc=t-1.05*S.Tspan;const prune=a=>{let n=0;while(n<a.length&&(a[n]===null||a[n][0]<tc))n++;if(n>0)a.splice(0,n);};prune(S.trG);prune(S.trP);
+}
+// Paket ganz aus dem Bild oder zu breit geworden?
+function finished(S){
+  if(S.beat)return false;const t=S.t,sx=sigX(S,t),xg=(S.vgE-S.vc)*t;
+  if(S.P.cam==='lab')return xg-2.2*sx>S.xiR;
+  if(S.P.cam==='ph')return Math.abs(xg)-2.2*sx>0.5*S.W;
+  return S.beta!==0&&sx>S.W/6;
+}
+/*CORE-END*/
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const NF=(d)=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x,d=1){if(!isFinite(x))return '—';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x))+1e-9);const m=x/Math.pow(10,e);
+  return NF(d).format(m)+'·10'+String(e).split('').map(c=>SUP[c]).join('');}
+function num(x,sig=3){if(x===null||x===undefined||!isFinite(x))return '—';return new Intl.NumberFormat('de-DE',{maximumSignificantDigits:sig}).format(x).replace('-','−');}
+function unitFmt(v,units){for(const [f,u] of units){if(Math.abs(v)>=f*0.9999)return num(v/f)+' '+u;}const [f,u]=units[units.length-1];return num(v/f)+' '+u;}
+const fLen=m=>unitFmt(m,[[1e3,'km'],[1,'m'],[1e-2,'cm'],[1e-3,'mm'],[1e-6,'µm'],[1e-9,'nm']]);
+const fFreq=h=>unitFmt(h,[[1e12,'THz'],[1e9,'GHz'],[1e6,'MHz'],[1e3,'kHz'],[1,'Hz']]);
+const fVel=v=>Math.abs(v)>=1e6?sci(v,2)+' m/s':unitFmt(v,[[1e3,'km/s'],[1,'m/s']]);
+
+/* ----- Zustand ----- */
+const DEF={med:'em',mode:'pack',b:0.1,lin:false,cam:'lab',k0s:Object.fromEntries(MKEYS.map(k=>[k,MED[k].k0]))};
+const cloneDef=()=>Object.assign({},DEF,{k0s:Object.assign({},DEF.k0s)});
+let P=cloneDef(), S=null, running=true, tempo=2.5, resetTimer=null, dispView='w', exIdx={em:1,lang:0,ia:0,wh:0,vak:0};
+const show={env:true,mk:true,tr:true,comp:true};
+const runParams=()=>({med:P.med,mode:P.mode,b:P.b,lin:P.lin,cam:P.cam,k0:P.k0s[P.med]});
+
+/* ----- Regler ----- */
+function wireStep(w,inp){w.querySelectorAll('.stp').forEach(b=>{let t1=null,t2=null;
+  const once=()=>{const v=inp.value;+b.dataset.d>0?inp.stepUp():inp.stepDown();if(inp.value!==v)inp.dispatchEvent(new Event('input'));};
+  const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null;};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();once();t1=setTimeout(()=>{t2=setInterval(once,90);},380);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();once();}});});}
+function buildControls(){
+  const ml=$('#mlist');
+  ml.innerHTML=MKEYS.map(k=>`<button type="button" data-v="${k}"><b>${MED[k].name}</b><span>${MED[k].sub}</span></button>`).join('');
+  ml.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{P.med=b.dataset.v;sync();reset();}));
+  const ik=$('#p-k0');ik.addEventListener('input',()=>{P.k0s[P.med]=parseFloat(ik.value);showVals();scheduleReset();});wireStep($('#w-k0'),ik);
+  const ib=$('#p-b');ib.addEventListener('input',()=>{P.b=parseFloat(ib.value);showVals();scheduleReset();});wireStep($('#w-b'),ib);
+  $('#p-lin').addEventListener('change',e=>{P.lin=e.target.checked;reset();});
+  document.querySelectorAll('#segMode button').forEach(b=>b.addEventListener('click',()=>{P.mode=b.dataset.v;sync();reset();}));
+  document.querySelectorAll('#segCam button').forEach(b=>b.addEventListener('click',()=>{P.cam=b.dataset.v;sync();reset();}));
+  document.querySelectorAll('#segDisp button').forEach(b=>b.addEventListener('click',()=>{dispView=b.dataset.v;sync();drawDisp();}));
+  $('#example').addEventListener('change',e=>{exIdx[P.med]=+e.target.value;updateKZ();});
+  for(const k in show)$('#o-'+k).addEventListener('change',e=>{show[k]=e.target.checked;buildLegend();drawAll();});
+}
+function sync(){
+  const M=MED[P.med],ik=$('#p-k0');
+  document.querySelectorAll('#mlist button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.med)));
+  document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.mode)));
+  document.querySelectorAll('#segCam button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.cam)));
+  document.querySelectorAll('#segDisp button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===dispView)));
+  ik.min=M.kmin;ik.max=M.kmax;ik.step=M.kst;ik.value=P.k0s[P.med];P.k0s[P.med]=parseFloat(ik.value);
+  $('#p-b').value=P.b;P.b=parseFloat($('#p-b').value);$('#p-lin').checked=P.lin;
+  $('#lab-k0').innerHTML='Wellenzahl '+M.ak[0].replace('<i>k</i>','<i>k</i><sub>0</sub>');
+  $('#hint-k0').innerHTML={vak:'Mittlere Wellenzahl; <i>L</i> ist eine beliebige Längeneinheit',em:'Kleine <i>k</i>: nahe am Cutoff bei <i>ω</i><sub>p</sub>',
+    lang:'Oberhalb von <i>kλ</i><sub>D</sub> ≈ 0,3 wäre die Welle in Wirklichkeit stark Landau-gedämpft',ia:'<i>kλ</i><sub>D</sub> ≪ 1: Schall, <i>kλ</i><sub>D</sub> ≫ 1: Ionenplasmaschwingung',
+    wh:'<i>kc</i> = <i>ω</i><sub>pe</sub> trennt <i>v</i><sub>gr</sub> &gt; <i>v</i><sub>ph</sub> von <i>v</i><sub>gr</sub> &lt; <i>v</i><sub>ph</sub>'}[P.med];
+  $('#hint-b').innerHTML=P.mode==='beat'?'Die beiden Wellen liegen bei <i>k</i><sub>0</sub> ± <i>σ</i><sub><i>k</i></sub>':'Schmales Spektrum: langes Paket, breites Spektrum: kurzes Paket';
+  $('#chk-comp').hidden=P.mode!=='beat';
+  $('#unitsHead').innerHTML=`Längen in ${M.ux[0]} · Zeiten in ${M.ut[0]} · Geschwindigkeiten in ${M.uv[0]}`;
+  const sel=$('#example'),ex=EX[P.med];sel.hidden=!ex.length;
+  sel.innerHTML=ex.map((e,i)=>`<option value="${i}">${e.n}</option>`).join('');if(ex.length)sel.value=exIdx[P.med];
+  showVals();setMedText();
+}
+function showVals(){$('#o-k0').textContent=num(P.k0s[P.med],3);$('#o-b').textContent=NF(3).format(P.b);updateKZ();}
+function scheduleReset(){clearTimeout(resetTimer);drawDisp();resetTimer=setTimeout(()=>reset(),90);}
+function reset(){clearTimeout(resetTimer);S=createRun(runParams());S.img=null;computeNow();buildLegend();updateKZ();updateTable();drawAll();}
+$('#defaults').addEventListener('click',()=>{P=cloneDef();dispView='w';for(const k in show){show[k]=true;$('#o-'+k).checked=true;}sync();setTempo(2.5);reset();setRunning(true);});
+
+/* ----- Tempo (Wellenperioden pro Sekunde) ----- */
+const tempoIn=$('#tempo');
+const tFromS=s=>0.1*Math.pow(100,s/100), sFromT=t=>Math.round(100*Math.log(t/0.1)/Math.log(100));
+function setTempo(t){tempo=t;tempoIn.value=sFromT(t);$('#tempoOut').textContent=num(tempo,2)+' Perioden/s';}
+tempoIn.addEventListener('input',()=>{setTempo(tFromS(+tempoIn.value));});
+
+/* ----- Transport ----- */
+const playBtn=$('#play');
+function setRunning(r){running=r;playBtn.textContent=r?'Pause':'Start';}
+playBtn.addEventListener('click',()=>setRunning(!running));
+$('#restart').addEventListener('click',()=>{reset();setRunning(true);});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button'))return;
+  if(e.code==='Space'){e.preventDefault();playBtn.click();}else if(e.key==='r'||e.key==='R'){reset();setRunning(true);}});
+
+/* ----- SI-Umrechnung ----- */
+const QE=1.602176634e-19,ME=9.1093837e-31,EPS0=8.8541878128e-12,C0=299792458,AMU=1.66053907e-27;
+const EX={
+  vak:[],
+  em:[{n:'Ionosphäre (F-Schicht), 10¹² m⁻³',ne:1e12},{n:'Niederdruckplasma, 10¹⁶ m⁻³',ne:1e16},{n:'Fusionsplasma, 10²⁰ m⁻³',ne:1e20}],
+  lang:[{n:'Niederdruckplasma: 10¹⁶ m⁻³, 3 eV',ne:1e16,Te:3},{n:'Ionosphäre: 10¹² m⁻³, 0,1 eV',ne:1e12,Te:0.1},{n:'Fusionsplasma: 10²⁰ m⁻³, 10 keV',ne:1e20,Te:1e4}],
+  ia:[{n:'Argon: 10¹⁶ m⁻³, T_e = 3 eV',ne:1e16,Te:3,A:40},{n:'Helium: 10¹⁷ m⁻³, T_e = 5 eV',ne:1e17,Te:5,A:4},{n:'Wasserstoff: 10¹⁸ m⁻³, T_e = 10 eV',ne:1e18,Te:10,A:1}],
+  wh:[{n:'Magnetosphäre: 500 nT, 10⁸ m⁻³',ne:1e8,B:5e-7},{n:'Helikonquelle: 10 mT, 10¹⁸ m⁻³',ne:1e18,B:0.01}]
+};
+function updateKZ(){
+  const med=P.med,k0=P.k0s[med],M=MED[med],w0=M.w(k0);
+  const beat=P.mode==='beat',sk=P.b*k0,om=k=>P.lin?w0+M.dw(k0)*(k-k0):M.w(k);
+  const vp=beat?0.5*(om(k0-sk)+om(k0+sk))/k0:w0/k0, vg=beat?(om(k0+sk)-om(k0-sk))/(2*sk):M.dw(k0);
+  if(med==='vak'){$('#kz').innerHTML=`<dt>Lichtgeschwindigkeit c</dt><dd>${fVel(C0)}</dd><dt>v<sub>ph</sub> = v<sub>gr</sub></dt><dd>${fVel(C0)}</dd>`;
+    $('#kzNote').textContent='Im Vakuum gibt es keine natürliche Längenskala: Die Längeneinheit L ist beliebig, und beide Geschwindigkeiten sind gleich c.';return;}
+  const e=EX[med][exIdx[med]]||EX[med][0],wpe=Math.sqrt(e.ne*QE*QE/(EPS0*ME));
+  let L,tu,V,rows=[],note='';
+  if(med==='em'){L=C0/wpe;tu=1/wpe;V=C0;rows=[['Plasmafrequenz f<sub>p</sub>',fFreq(wpe/2/Math.PI)],['Längeneinheit c/ω<sub>p</sub>',fLen(L)]];
+    note='Darunter (f < f<sub>p</sub>) wird die Welle reflektiert.';}
+  if(med==='lang'){const lD=Math.sqrt(EPS0*e.Te*QE/(e.ne*QE*QE)),vth=Math.sqrt(e.Te*QE/ME);L=lD;tu=1/wpe;V=vth;
+    rows=[['Plasmafrequenz f<sub>p</sub>',fFreq(wpe/2/Math.PI)],['Debye-Länge λ<sub>D</sub>',fLen(lD)],['therm. Geschw. v<sub>th</sub>',fVel(vth)]];
+    note='v<sub>th</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>e</sub>). Bei 10 keV ist v<sub>th</sub> schon 0,14 c; relativistische Korrekturen sind nicht enthalten.';}
+  if(med==='ia'){const mi=e.A*AMU,wpi=Math.sqrt(e.ne*QE*QE/(EPS0*mi)),lD=Math.sqrt(EPS0*e.Te*QE/(e.ne*QE*QE)),cs=Math.sqrt(e.Te*QE/mi);L=lD;tu=1/wpi;V=cs;
+    rows=[['Ionenplasmafrequenz f<sub>pi</sub>',fFreq(wpi/2/Math.PI)],['Debye-Länge λ<sub>D</sub>',fLen(lD)],['Ionenschallgeschw. c<sub>s</sub>',fVel(cs)]];
+    note='c<sub>s</sub> = √(k<sub>B</sub>T<sub>e</sub>/m<sub>i</sub>) gilt für kalte Ionen (T<sub>i</sub> ≪ T<sub>e</sub>), sonst ist die Welle stark gedämpft.';}
+  if(med==='wh'){const wce=QE*e.B/ME;L=C0/wpe;tu=1/wce;V=C0*wce/wpe;
+    rows=[['Zyklotronfrequenz f<sub>ce</sub>',fFreq(wce/2/Math.PI)],['Plasmafrequenz f<sub>pe</sub>',fFreq(wpe/2/Math.PI)],['Längeneinheit c/ω<sub>pe</sub>',fLen(L)],['Geschw.-Einheit cω<sub>ce</sub>/ω<sub>pe</sub>',fVel(V)]];
+    note=med==='wh'&&e.B<1e-5?'Blitze regen Whistler im hörbaren Bereich an. Unterhalb von f<sub>ce</sub>/4 laufen hohe Frequenzen schneller: Am Empfänger kommt ein fallender Pfeifton an.':'In Helikonquellen heizen solche Wellen das Plasma.';}
+  rows.push(['Wellenfrequenz f',fFreq(w0/tu/2/Math.PI)],['Wellenlänge λ',fLen(2*Math.PI/k0*L)],['v<sub>ph</sub>',fVel(vp*V)],['v<sub>gr</sub>',fVel(vg*V)]);
+  $('#kz').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  $('#kzNote').innerHTML=note;
+}
+
+/* ----- Text zum Medium ----- */
+function setMedText(){
+  const T={
+    vak:{h:'Vakuum',t:`<p>Im Vakuum ist <i class="m">ω</i> proportional zu <i class="m">k</i>. Alle Teilwellen laufen gleich schnell, Sekante und Tangente fallen zusammen. Das Paket behält seine Form, und die Wellenberge bleiben an ihrem Platz im Paket.</p>
+      <div class="formula"><div><i>ω</i> = <i>ck</i> &nbsp;&nbsp;⇒&nbsp;&nbsp; <i>v</i><sub>ph</sub> = <i>v</i><sub>gr</sub> = <i>c</i></div></div>`},
+    em:{h:'EM-Welle im Plasma',t:`<p>Das Feld der Welle bringt die Elektronen zum Schwingen. Ihr Strom wirkt dem Verschiebungsstrom entgegen und senkt die Brechzahl unter 1. Unterhalb der Plasmafrequenz gibt es keine laufende Welle (Cutoff); dort geht <i class="m">v</i><sub>gr</sub> gegen 0 und <i class="m">v</i><sub>ph</sub> gegen unendlich.</p>
+      <div class="formula"><div><i>ω</i><sup>2</sup> = <i>ω</i><sub>p</sub><sup>2</sup> + <i>c</i><sup>2</sup><i>k</i><sup>2</sup> &nbsp;&nbsp; <i>n</i> = <span class="sqrt">√<span>1 − <i>ω</i><sub>p</sub><sup>2</sup>/<i>ω</i><sup>2</sup></span></span></div>
+      <div><i>v</i><sub>ph</sub> = <span class="frac"><span><i>c</i></span><span><i>n</i></span></span> &gt; <i>c</i> &nbsp;&nbsp; <i>v</i><sub>gr</sub> = <i>nc</i> &lt; <i>c</i> &nbsp;&nbsp; <i>v</i><sub>ph</sub><i>v</i><sub>gr</sub> = <i>c</i><sup>2</sup></div></div>`},
+    lang:{h:'Langmuir-Welle',t:`<p>Langmuir-Wellen sind Schwingungen der Elektronendichte. Ohne Temperatur schwingt jedes Volumen für sich mit <i class="m">ω</i><sub>p</sub>, dann gilt <i class="m">v</i><sub>gr</sub> = 0 und nichts wird transportiert. Erst der Druck des Elektronengases koppelt benachbarte Bereiche (Bohm und Gross).</p>
+      <div class="formula"><div><i>ω</i><sup>2</sup> = <i>ω</i><sub>p</sub><sup>2</sup> + 3<i>k</i><sup>2</sup><i>v</i><sub>th</sub><sup>2</sup> &nbsp;&nbsp; <i>v</i><sub>th</sub><sup>2</sup> = <i>k</i><sub>B</sub><i>T</i><sub>e</sub>/<i>m</i><sub>e</sub></div>
+      <div><i>v</i><sub>ph</sub><i>v</i><sub>gr</sub> = 3<i>v</i><sub>th</sub><sup>2</sup> &nbsp;&nbsp; <small>gleiche Struktur wie bei der EM-Welle</small></div></div>
+      <p>Für <i class="m">kλ</i><sub>D</sub> ≳ 0,3 ist <i class="m">v</i><sub>ph</sub> nur noch wenige <i class="m">v</i><sub>th</sub>: Viele Elektronen laufen dann mit der Welle mit und entziehen ihr Energie (Landau-Dämpfung, hier nicht dargestellt; mehr dazu im Tutorial <a href="/tutorials/landau-daempfung/">Landau-Dämpfung</a>).</p>`},
+    ia:{h:'Ionenschallwelle',t:`<p>Die Ionen liefern die Trägheit, der Druck der heißen Elektronen die Rückstellkraft. Bei großer Wellenlänge ist die Welle dispersionsfrei wie Schall. Wird die Wellenlänge vergleichbar mit der Debye-Länge, schirmen die Elektronen nicht mehr vollständig ab: <i class="m">ω</i> sättigt bei der Ionenplasmafrequenz, und das Paket wird immer langsamer.</p>
+      <div class="formula"><div><i>ω</i> = <span class="frac"><span><i>kc</i><sub>s</sub></span><span><span class="sqrt">√<span>1 + <i>k</i><sup>2</sup><i>λ</i><sub>D</sub><sup>2</sup></span></span></span></span> &nbsp;&nbsp; <i>c</i><sub>s</sub> = <span class="sqrt">√<span><i>k</i><sub>B</sub><i>T</i><sub>e</sub>/<i>m</i><sub>i</sub></span></span></div>
+      <div><i>v</i><sub>gr</sub> = <span class="frac"><span><i>c</i><sub>s</sub></span><span>(1 + <i>k</i><sup>2</sup><i>λ</i><sub>D</sub><sup>2</sup>)<sup>3/2</sup></span></span> &lt; <i>v</i><sub>ph</sub></div></div>`},
+    wh:{h:'Whistler',t:`<p>Whistler sind rechtszirkular polarisierte Wellen entlang des Magnetfelds unterhalb der Elektronen-Zyklotronfrequenz. Für <i class="m">ω</i> ≪ <i class="m">ω</i><sub>ce</sub> gilt näherungsweise <i class="m">ω</i> ∝ <i class="m">k</i><sup>2</sup> und damit <i class="m">v</i><sub>gr</sub> = 2<i class="m">v</i><sub>ph</sub>: Die Wellenberge laufen <b>rückwärts</b> durch das Paket. Bei <i class="m">kc</i> = <i class="m">ω</i><sub>pe</sub> sind beide gleich, darüber ist <i class="m">v</i><sub>gr</sub> kleiner.</p>
+      <div class="formula"><div><i>ω</i> = <span class="frac"><span><i>ω</i><sub>ce</sub> <i>k</i><sup>2</sup><i>c</i><sup>2</sup></span><span><i>k</i><sup>2</sup><i>c</i><sup>2</sup> + <i>ω</i><sub>pe</sub><sup>2</sup></span></span> &nbsp;&nbsp; <small>(<i>ω</i><sub>pe</sub> ≫ <i>ω</i><sub>ce</sub>)</small></div>
+      <div><span class="frac"><span><i>v</i><sub>gr</sub></span><span><i>v</i><sub>ph</sub></span></span> = <span class="frac"><span>2</span><span>1 + <i>k</i><sup>2</sup><i>c</i><sup>2</sup>/<i>ω</i><sub>pe</sub><sup>2</sup></span></span></div></div>
+      <p>Blitze strahlen solche Wellen ab. Sie laufen entlang der Feldlinien des Erdmagnetfelds zur anderen Hemisphäre. Unterhalb von <i class="m">ω</i><sub>ce</sub>/4 sind hohe Frequenzen schneller und kommen zuerst an: Im Radioempfänger hört man einen fallenden Pfeifton.</p>`}
+  }[P.med];
+  $('#medHead').textContent='Das Medium: '+T.h;$('#medText').innerHTML=T.t;
+  $('#vakBox').hidden=P.med!=='vak';
+}
+
+/* ----- Tabelle ----- */
+function updateTable(){if(!S)return;const M=S.M,beat=S.beat;
+  const ux=M.ux[0],uv=M.uv[0];
+  const rows=[];
+  rows.push([`Wellenlänge <i>λ</i> = 2π/<i>k</i><sub>0</sub> (${ux})`,num(S.lam),'']);
+  rows.push([`Kreisfrequenz <i>ω</i><sub>0</sub> (${M.uw})`,num(S.w0),'']);
+  if(beat){
+    rows.push([`<span class="cph">Träger</span> <i>ω̄</i>/<i>k̄</i> (${uv})`,num(S.vpE),num(S.vmP)]);
+    rows.push([`<span class="cgr">Schwebung</span> Δ<i>ω</i>/Δ<i>k</i> (${uv})`,num(S.vgE),num(S.vmG)]);
+    rows.push([`<i>ω</i><sub>0</sub>/<i>k</i><sub>0</sub> und d<i>ω</i>/d<i>k</i> bei <i>k</i><sub>0</sub>`,num(S.vp)+' | '+num(S.vg),'']);
+  }else{
+    rows.push([`<span class="cph">v<sub>ph</sub></span> = <i>ω</i>/<i>k</i> (${uv})`,num(S.vp),num(S.vmP)]);
+    rows.push([`<span class="cgr">v<sub>gr</sub></span> = d<i>ω</i>/d<i>k</i> (${uv})`,num(S.vg),num(S.vmG)]);
+  }
+  rows.push(['<i>v</i><sub>gr</sub> / <i>v</i><sub>ph</sub>',num(S.vgE/S.vpE),(S.vmG!==null&&S.vmP!==null)?num(S.vmG/S.vmP):'—']);
+  if(P.med==='em')rows.push(['<i>v</i><sub>ph</sub> · <i>v</i><sub>gr</sub> (<i>c</i>²)',num(S.vp*S.vg),'']);
+  if(P.med==='lang')rows.push(['<i>v</i><sub>ph</sub> · <i>v</i><sub>gr</sub> (<i>v</i><sub>th</sub>²)',num(S.vp*S.vg),'']);
+  if(!beat){rows.push([`Paketbreite <i>σ</i><sub><i>x</i></sub> (${ux})`,num(sigX(S,S.t)),'']);}
+  rows.push(['Berge pro Periode durch das Paket',num(Math.abs(S.vpE-S.vgE)/S.vpE,2),'']);
+  $('#numtab').innerHTML=`<thead><tr><th>Größe</th><th>Theorie</th><th>Animation</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r[0]}</td><td class="th">${r[1]}</td><td class="sim">${r[2]===''?'':r[2]}</td></tr>`).join('')+'</tbody>';
+  $('#numNote').innerHTML=(beat?'Bei zwei Wellen gilt exakt: Träger mit ω̄/k̄, Einhüllende mit Δω/Δk. Für σ<sub>k</sub> → 0 werden daraus ω₀/k₀ und dω/dk. ':'')
+    +'Animation: Steigung der verfolgten Markerbahnen über die letzten zwei Perioden, für v<sub>ph</sub> nur nahe der Paketmitte.'
+    +(!beat&&Math.abs(S.beta*S.sk*S.sk*S.Tspan)>0.5?' Das Paket zerfließt merklich: Die Wellenlänge ändert sich dann innerhalb des Pakets (Chirp), und die Berge am Rand laufen etwas anders schnell als ω₀/k₀.':'')
+    +' „Berge pro Periode“: so viele Wellenberge wandern in einer Schwingungsperiode durch einen festen Punkt des Pakets.';
+}
+
+/* ----- Zeichnen ----- */
+let C={},RGB={},dpr=1;
+function hexRgb(h){h=h.trim();if(h.startsWith('#')&&h.length===7){const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255];}return [128,128,128];}
+function readColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  const nC={stage:g('--stage'),ink:g('--ink'),muted:g('--muted'),grid:g('--grid'),line:g('--line'),wave:g('--c-wave'),ph:g('--c-ph'),gr:g('--c-gr'),k1:g('--c-k1'),k2:g('--c-k2'),light:g('--c-light'),neg:g('--c-neg'),accent:g('--accent'),mono:g('--f-mono')||'monospace',ui:g('--f-ui')||'sans-serif'};
+  const changed=nC.stage!==C.stage||nC.wave!==C.wave;C=nC;RGB={stage:hexRgb(C.stage),pos:hexRgb(C.wave),neg:hexRgb(C.neg)};return changed;}
+function ctxOf(cv){const r=cv.getBoundingClientRect();const W=Math.max(10,r.width),H=Math.max(10,r.height);
+  const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);return {c,W,H};}
+function ticks(lo,hi,n){const span=hi-lo,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p;
+  const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+st*1e-6;v+=st)out.push(Math.abs(v)<st*1e-6?0:v);return {v:out,st};}
+function tl(v,st){const d=Math.max(0,-Math.floor(Math.log10(st)+1e-9));return NF(d).format(v).replace('-','−');}
+function hexA(col,a){if(col.startsWith('#')&&col.length===7){const n=parseInt(col.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}return col;}
+// Text mit Indizes: a_b oder a_{bc} tiefgestellt, a^b hochgestellt
+function rt(c,s,x,y,align='left',size=11,weight=''){
+  const segs=[];let i=0,buf='';
+  while(i<s.length){const ch=s[i];
+    if((ch==='_'||ch==='^')&&i+1<s.length){if(buf){segs.push({t:buf,m:0});buf='';}let t;
+      if(s[i+1]==='{'){const j=s.indexOf('}',i+2);t=s.slice(i+2,j);i=j+1;}else{t=s[i+1];i+=2;}segs.push({t,m:ch==='_'?1:-1});}
+    else{buf+=ch;i++;}}
+  if(buf)segs.push({t:buf,m:0});
+  const f0=`${weight} ${size}px ${C.ui}`,f1=`${weight} ${Math.round(size*0.78)}px ${C.ui}`;let tw=0;
+  for(const g of segs){c.font=g.m?f1:f0;g.w=c.measureText(g.t).width;tw+=g.w;}
+  let x0=align==='center'?x-tw/2:align==='right'?x-tw:x;const ta=c.textAlign;c.textAlign='left';
+  for(const g of segs){c.font=g.m?f1:f0;c.fillText(g.t,x0,y+(g.m===1?size*0.3:g.m===-1?-size*0.38:0));x0+=g.w;}
+  c.textAlign=ta;return tw;}
+
+// Feld für den aktuellen Zeitpunkt und neue Zeilen für das Raum-Zeit-Diagramm
+function computeNow(){field(S,S.t,S.re,S.im);for(let i=0;i<NS;i++)S.env[i]=Math.hypot(S.re[i],S.im[i]);}
+function ensureImg(){if(S.img)return;const cv=document.createElement('canvas');cv.width=NS;cv.height=S.NT;S.img=cv;S.ictx=cv.getContext('2d');S.rowImg=S.ictx.createImageData(NS,1);
+  for(let r=Math.max(0,S.nRows-S.NT);r<S.nRows;r++)paintRow(r);}
+function paintRow(r){const j=r%S.NT,off=j*NS,d=S.rowImg.data,st=RGB.stage,po=RGB.pos,ne=RGB.neg;
+  for(let i=0;i<NS;i++){const v=S.rows[off+i];let a,col;if(v>=0){a=Math.min(1,v)*0.9;col=po;}else{a=Math.min(1,-v)*0.45;col=ne;}
+    d[4*i]=st[0]+(col[0]-st[0])*a;d[4*i+1]=st[1]+(col[1]-st[1])*a;d[4*i+2]=st[2]+(col[2]-st[2])*a;d[4*i+3]=255;}
+  S.ictx.putImageData(S.rowImg,0,S.NT-1-j);}
+function addRows(maxN){let n=0;ensureImg();
+  while((S.nRows)*S.dtr<=S.t&&n<maxN){const r=S.nRows,tr=r*S.dtr;field(S,tr,S.rre,S.rim);S.rows.set(S.rre,(r%S.NT)*NS);paintRow(r);S.nRows++;n++;}
+  if(S.nRows*S.dtr<=S.t){const skip=Math.floor(S.t/S.dtr)+1-S.nRows;for(let k=0;k<skip;k++){S.rows.fill(0,(S.nRows%S.NT)*NS,(S.nRows%S.NT+1)*NS);paintRow(S.nRows);S.nRows++;}}}
+
+let layout=null;
+function drawMain(){const cv=$('#main');const {c,W,H}=ctxOf(cv);if(!S)return;
+  const M=S.M,beat=S.beat,L=58,R=26,T=4,B=38,tt=20,gap=18;
+  const rows=[];if(beat&&show.comp)rows.push({k:'comp',w:0.45});rows.push({k:'snap',w:beat&&show.comp?0.95:1.15});rows.push({k:'xt',w:1.35});
+  const sw=rows.reduce((s,r)=>s+r.w,0),avail=H-T-B-rows.length*tt-(rows.length-1)*gap;
+  let y=T;for(const r of rows){y+=tt;r.y0=y;r.h=avail*r.w/sw;y+=r.h+gap;}
+  const w=W-L-R,XL=S.xiL,XR=S.xiR,X=xi=>L+(xi-XL)/(XR-XL)*w,Xi=i=>L+i/(NS-1)*w;
+  const camTxt=P.cam==='gr'?'mit dem Paket (v_{gr})':P.cam==='ph'?'mit den Wellenbergen (v_{ph})':'';
+  function title(r,txt){c.fillStyle=C.ink;c.textBaseline='alphabetic';rt(c,txt,L,r.y0-6,'left',12,'600');}
+  function frame(r,yr,ylab){const Y=v=>r.y0+r.h-(v-yr[0])/(yr[1]-yr[0])*r.h;
+    c.font=`11px ${C.mono}`;c.textBaseline='middle';c.textAlign='right';
+    const tk=ticks(yr[0],yr[1],Math.max(2,Math.min(4,Math.floor(r.h/28))));
+    for(const v of tk.v){const yy=Y(v);c.strokeStyle=v===0?C.muted:C.grid;c.lineWidth=v===0?0.8:1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,tk.st),L-6,yy);}
+    xgrid(r);c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(L+0.5,r.y0+0.5,w-1,r.h-1);
+    if(ylab){c.fillStyle=C.muted;c.textBaseline='middle';if(ylab.length<=2)rt(c,ylab,16,r.y0+r.h/2,'center',13);else{c.save();c.translate(14,r.y0+r.h/2);c.rotate(-Math.PI/2);rt(c,ylab,0,0,'center',11);c.restore();}}
+    return Y;}
+  function xgrid(r){const xt=ticks(XL,XR,10);c.strokeStyle=C.grid;c.lineWidth=1;for(const v of xt.v){const x=X(v);c.beginPath();c.moveTo(x,r.y0);c.lineTo(x,r.y0+r.h);c.stroke();}}
+  function clip(r){c.save();c.beginPath();c.rect(L,r.y0,w,r.h);c.clip();}
+  function curve(f,Y,col,lw,dash){c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();for(let i=0;i<NS;i++){const x=Xi(i),yy=Y(f(i));i?c.lineTo(x,yy):c.moveTo(x,yy);}c.stroke();c.setLineDash([]);}
+  const valAt=(arr,xi)=>{const u=(xi-XL)/S.dxi,i=Math.floor(u);if(i<0||i>=NS-1)return null;const f=u-i;return arr[i]*(1-f)+arr[i+1]*f;};
+  const inView=xi=>xi>=XL&&xi<=XR;
+  const xs=S.xiL+S.vc*S.t;
+  for(const r of rows){
+    if(r.k==='comp'){
+      title(r,`Die beiden Teilwellen: k_1 = k_0 − σ_k und k_2 = k_0 + σ_k`);
+      const Y=frame(r,[-0.62,0.62],'u_1, u_2');clip(r);
+      for(let q=0;q<2;q++){const k=S.ks[q],om=S.ws[q];curve(i=>0.5*Math.cos(k*(xs+i*S.dxi)-om*S.t),Y,q?C.k2:C.k1,1.6);}
+      c.restore();
+    }
+    if(r.k==='snap'){
+      title(r,(beat?'Summe der beiden Wellen: Trägerwelle in einer Schwebung':'Wellenpaket u(x, t) zum aktuellen Zeitpunkt')+(camTxt?` · Kamera fährt ${camTxt}`:''));
+      const Y=frame(r,[-1.18,1.18],'u');clip(r);
+      if(show.env){c.fillStyle=hexA(C.gr,0.12);c.beginPath();c.moveTo(Xi(0),Y(S.env[0]));for(let i=1;i<NS;i++)c.lineTo(Xi(i),Y(S.env[i]));for(let i=NS-1;i>=0;i--)c.lineTo(Xi(i),Y(-S.env[i]));c.closePath();c.fill();
+        curve(i=>S.env[i],Y,hexA(C.gr,0.7),1.2,[4,3]);curve(i=>-S.env[i],Y,hexA(C.gr,0.7),1.2,[4,3]);}
+      curve(i=>S.re[i],Y,C.wave,1.9);
+      if(show.mk){
+        const mg=S.mk.g,mp=S.mk.p;
+        if(inView(mg)){const px=X(mg),e=valAt(S.env,mg);c.strokeStyle=C.gr;c.lineWidth=1.3;c.setLineDash([3,3]);c.beginPath();c.moveTo(px,r.y0);c.lineTo(px,r.y0+r.h);c.stroke();c.setLineDash([]);
+          if(e!==null){c.fillStyle=C.gr;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.arc(px,Y(e),6.5,0,2*Math.PI);c.fill();c.stroke();}}
+        if(inView(mp)){const px=X(mp),u=valAt(S.re,mp);c.strokeStyle=hexA(C.ph,0.8);c.lineWidth=1.3;c.setLineDash([1.5,3]);c.beginPath();c.moveTo(px,r.y0);c.lineTo(px,r.y0+r.h);c.stroke();c.setLineDash([]);
+          if(u!==null){c.fillStyle=C.ph;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.moveTo(px,Y(u)-8);c.lineTo(px+7,Y(u));c.lineTo(px,Y(u)+8);c.lineTo(px-7,Y(u));c.closePath();c.fill();c.stroke();}}
+        c.restore();
+        // Pfeile: Geschwindigkeit relativ zur Kamera
+        const vmax=Math.max(Math.abs(S.vgE-S.vc),Math.abs(S.vpE-S.vc),1e-9),sc=70/vmax;
+        const arrow=(xi,v,yy,col,lab)=>{if(!inView(xi))return;const px=X(xi),len=(v-S.vc)*sc;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.2;
+          if(Math.abs(len)>4){const sg=Math.sign(len);c.beginPath();c.moveTo(px,yy);c.lineTo(px+len-sg*6,yy);c.stroke();c.beginPath();c.moveTo(px+len,yy);c.lineTo(px+len-sg*9,yy-5);c.lineTo(px+len-sg*9,yy+5);c.closePath();c.fill();
+            c.textBaseline='middle';rt(c,lab,px+len+sg*6,yy,sg>0?'left':'right',12,'600');}
+          else{c.beginPath();c.arc(px,yy,3.5,0,2*Math.PI);c.fill();c.textBaseline='middle';rt(c,lab+' (ruht im Bild)',px+8,yy,'left',12,'600');}};
+        clip(r);arrow(mg,S.vgE,r.y0+15,C.gr,beat?'Δω/Δk':'v_{gr}');
+        arrow(mp,S.vpE,r.y0+r.h-15,C.ph,beat?'ω̄/k̄':'v_{ph}');c.restore();
+      }else c.restore();
+    }
+    if(r.k==='xt'){
+      title(r,'Raum-Zeit-Diagramm: dunkle Streifen sind Wellenberge, die Zeit läuft nach oben');
+      const r0=Math.max(0,S.nRows-S.NT),tb=r0*S.dtr,Ts=S.Tspan,Yt=t=>r.y0+r.h-(t-tb)/Ts*r.h;
+      c.fillStyle=C.stage;c.fillRect(L,r.y0,w,r.h);
+      ensureImg();c.imageSmoothingEnabled=true;
+      // Zeilen r0..nRows−1 liegen im Ringpuffer an Position NT−1−(r mod NT)
+      const seg=(ra,rb)=>{if(rb<ra)return;const ja=S.NT-1-(rb%S.NT),n=rb-ra+1,rh=r.h/S.NT;c.drawImage(S.img,0,ja,NS,n,L,Yt((rb+1)*S.dtr),w,n*rh);};
+      const rn=S.nRows-1;if(rn>=r0){const rw=Math.floor(r0/S.NT+1)*S.NT;if(rw<=rn){seg(r0,rw-1);seg(rw,rn);}else seg(r0,rn);}
+      // Achsen
+      c.font=`11px ${C.mono}`;c.textBaseline='middle';c.textAlign='right';
+      const tk=ticks(tb/S.T0,(tb+Ts)/S.T0,Math.max(3,Math.min(7,Math.floor(r.h/40))));
+      for(const v of tk.v){const yy=Yt(v*S.T0);c.strokeStyle=hexA(C.muted,0.25);c.lineWidth=1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,tk.st),L-6,yy);}
+      c.save();c.translate(14,r.y0+r.h/2);c.rotate(-Math.PI/2);c.fillStyle=C.muted;c.textBaseline='middle';rt(c,'Zeit t (Perioden T_0)',0,0,'center',11);c.restore();
+      clip(r);
+      if(M.light){c.strokeStyle=C.light;c.lineWidth=1.6;c.setLineDash([7,5]);c.beginPath();const ta=tb,tz=tb+Ts;c.moveTo(X((1-S.vc)*ta),Yt(ta));c.lineTo(X((1-S.vc)*tz),Yt(tz));c.stroke();c.setLineDash([]);}
+      if(show.tr){const path=(tr,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();let pen=false;for(const p of tr){if(p===null||p[0]<tb){pen=false;continue;}const x=X(p[1]),yy=Yt(p[0]);pen?c.lineTo(x,yy):c.moveTo(x,yy);pen=true;}c.stroke();};
+        path(S.trG,C.stage,5);path(S.trG,C.gr,2.6);path(S.trP,C.stage,4.5);path(S.trP,C.ph,2.2);}
+      c.restore();
+      c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(L+0.5,r.y0+0.5,w-1,r.h-1);
+      if(M.light){const sl=1-S.vc,tz=tb+Ts;let px,py;
+        if(sl*tz<=XR){px=X(sl*tz)-4;py=r.y0+10;}else{px=L+w-6;py=Yt(XR/sl)+12;}
+        if(px>L+30&&py<r.y0+r.h-6){c.fillStyle=C.light;c.textBaseline='middle';rt(c,'Licht',px,py,'right',11,'600');}}
+    }
+  }
+  // x-Achse
+  const lr=rows[rows.length-1],xt=ticks(XL,XR,10);c.font=`11px ${C.mono}`;c.fillStyle=C.muted;c.textAlign='center';c.textBaseline='top';
+  for(const v of xt.v)c.fillText(tl(v,xt.st),X(v),lr.y0+lr.h+5);
+  c.textBaseline='top';const ul=M.ux[1];
+  rt(c,P.cam==='lab'?`Ort x (${ul})`:P.cam==='gr'?`mitbewegter Ort x − v_{gr} t (${ul})`:`mitbewegter Ort x − v_{ph} t (${ul})`,L+w/2,lr.y0+lr.h+20,'center',11);
+  layout={rows};
+}
+
+function drawDisp(){const cv=$('#disp');const {c,W,H}=ctxOf(cv);
+  const M=MED[P.med],k0=P.k0s[P.med],beat=P.mode==='beat',sk=P.b*k0,w0=M.w(k0),vg=M.dw(k0),vp=w0/k0;
+  const om=k=>P.lin?w0+vg*(k-k0):M.w(k);
+  const L=52,R=18,T=12,B=36,w=W-L-R,h=H-T-B,kM=M.kmax*1.1;
+  const X=k=>L+k/kM*w;
+  dispLayout={L,w,kM};
+  c.textBaseline='middle';
+  const axes=(yM,ylab,xlab)=>{const Y=v=>T+h-v/yM*h;c.font=`11px ${C.mono}`;c.textAlign='right';
+    const ty=ticks(0,yM,5);for(const v of ty.v){const yy=Y(v);c.strokeStyle=v===0?C.muted:C.grid;c.lineWidth=1;c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,ty.st),L-6,yy);}
+    const tx=ticks(0,kM,8);c.textAlign='center';c.textBaseline='top';for(const v of tx.v){const xx=X(v);c.strokeStyle=C.grid;c.beginPath();c.moveTo(xx,T);c.lineTo(xx,T+h);c.stroke();c.fillStyle=C.muted;c.fillText(tl(v,tx.st),xx,T+h+4);}
+    c.strokeStyle=C.line;c.strokeRect(L+0.5,T+0.5,w-1,h-1);c.fillStyle=C.muted;rt(c,xlab,L+w/2,T+h+19,'center',11);
+    c.save();c.translate(13,T+h/2);c.rotate(-Math.PI/2);c.textBaseline='middle';rt(c,ylab,0,0,'center',11);c.restore();return Y;};
+  const fcurve=(f,Y,col,lw,dash,k1=1e-4,k2=kM)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();let pen=false;
+    for(let i=0;i<=300;i++){const k=k1+(k2-k1)*i/300,v=f(k);if(!isFinite(v)){pen=false;continue;}const x=X(k),yy=Y(v);pen?c.lineTo(x,yy):c.moveTo(x,yy);pen=true;}c.stroke();c.setLineDash([]);};
+  const dot=(x,y,col,r=5)=>{c.fillStyle=col;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();c.stroke();};
+  if(dispView==='w'){
+    let yM=0;for(let i=0;i<=200;i++)yM=Math.max(yM,M.w(kM*i/200));for(const l of M.lines)if(l.h)yM=Math.max(yM,l.h*1.12);yM*=1.1;
+    const Y=axes(yM,M.aw[1],M.ak[1]);
+    c.save();c.beginPath();c.rect(L,T,w,h);c.clip();
+    if(!beat){c.fillStyle=hexA(C.gr,0.14);c.beginPath();c.moveTo(X(k0-4*sk),Y(0));for(let i=0;i<=80;i++){const k=k0+(-4+8*i/80)*sk;c.lineTo(X(k),Y(0)-0.22*h*Math.exp(-Math.pow((k-k0)/sk,2)/2));}c.lineTo(X(k0+4*sk),Y(0));c.closePath();c.fill();}
+    for(const l of M.lines){c.fillStyle=C.muted;
+      if(l.h){const yy=Y(l.h);c.strokeStyle=C.muted;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.setLineDash([]);c.textBaseline='bottom';rt(c,l.lab,L+w-6,yy-2,'right',11);}
+      else{fcurve(l.f,Y,M.light&&l.lab.includes('ck')?C.light:C.muted,1.2,[5,4]);let kk=kM;for(let i=200;i>=0;i--){const k=kM*i/200;if(l.f(k)<yM*0.93){kk=k;break;}}c.fillStyle=M.light&&l.lab.includes('ck')?C.light:C.muted;c.textBaseline='bottom';rt(c,l.lab,X(kk)-4,Y(l.f(kk))-3,'right',11);}}
+    if(P.lin)fcurve(M.w,Y,hexA(C.ink,0.35),1.4);
+    fcurve(om,Y,C.ink,2.2);
+    // Sekante (Phase) und Tangente (Gruppe)
+    const kb=k0,wb=beat?0.5*(om(k0-sk)+om(k0+sk)):w0,sp=wb/kb;
+    c.strokeStyle=C.ph;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),Y(0));const ke=Math.min(kM,yM/sp);c.lineTo(X(ke),Y(sp*ke));c.stroke();
+    if(beat){const k1=k0-sk,k2=k0+sk,w1=om(k1),w2=om(k2),s=(w2-w1)/(k2-k1);
+      c.strokeStyle=hexA(C.muted,0.9);c.lineWidth=1.2;c.setLineDash([2,3]);c.beginPath();c.moveTo(X(0),Y(w0-vg*k0));c.lineTo(X(kM),Y(w0+vg*(kM-k0)));c.stroke();c.setLineDash([]);
+      c.strokeStyle=C.gr;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),Y(w1-s*k1));c.lineTo(X(kM),Y(w1+s*(kM-k1)));c.stroke();
+      dot(X(k1),Y(w1),C.k1,5.5);dot(X(k2),Y(w2),C.k2,5.5);dot(X(kb),Y(wb),C.ink,3.5);}
+    else{c.strokeStyle=C.gr;c.lineWidth=2.2;c.beginPath();c.moveTo(X(0),Y(w0-vg*k0));c.lineTo(X(kM),Y(w0+vg*(kM-k0)));c.stroke();dot(X(k0),Y(w0),C.ink,5.5);}
+    c.restore();
+    $('#dispNote').innerHTML=beat?`<span class="cph">Sekante</span> vom Ursprung zur Mitte der Sehne: Steigung ω̄/k̄ = ${num(sp)}. <span class="cgr">Sehne</span> durch beide Wellen: Steigung Δω/Δk = ${num((om(k0+sk)-om(k0-sk))/(2*sk))}. Gepunktet: Tangente bei k₀ (dω/dk = ${num(vg)}).`
+      :`<span class="cph">Sekante</span> vom Ursprung: Steigung v<sub>ph</sub> = ω/k = ${num(vp)}. <span class="cgr">Tangente</span>: Steigung v<sub>gr</sub> = dω/dk = ${num(vg)}. Die blaue Glocke zeigt das Spektrum des Pakets.`+(P.lin?' Grau: die wahre Dispersionsrelation.':'');
+  }else{
+    const vpF=k=>om(k)/k,vgF=k=>P.lin?vg:M.dw(k);
+    let yM=1.35*Math.max(vp,vg,vpF(M.kmax),vgF(M.kmax),M.light?1:0);yM=Math.min(yM,Math.max(vp,vg)*2.2+0.2);
+    const Y=axes(yM,'v ('+M.uv[1]+')',M.ak[1]);
+    c.save();c.beginPath();c.rect(L,T,w,h);c.clip();
+    if(M.light){const yy=Y(1);c.strokeStyle=C.light;c.lineWidth=1.2;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,yy);c.lineTo(L+w,yy);c.stroke();c.setLineDash([]);c.fillStyle=C.light;c.textBaseline='bottom';rt(c,'c',L+w-6,yy-2,'right',11,'600');}
+    c.strokeStyle=C.muted;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(X(k0),T);c.lineTo(X(k0),T+h);c.stroke();c.setLineDash([]);
+    fcurve(vpF,Y,C.ph,2.2,null,M.kmin*0.3);fcurve(vgF,Y,C.gr,2.2,null,1e-3);
+    dot(X(k0),Y(vp),C.ph,5);dot(X(k0),Y(vg),C.gr,5);
+    c.restore();
+    c.textBaseline='middle';c.fillStyle=C.ph;rt(c,'v_{ph}',X(k0)+8,Math.max(T+8,Y(vp))-8,'left',12,'600');c.fillStyle=C.gr;rt(c,'v_{gr}',X(k0)+8,Math.min(T+h-8,Y(vg))+9,'left',12,'600');
+    $('#dispNote').innerHTML=`<span class="cph">v<sub>ph</sub>(k)</span> und <span class="cgr">v<sub>gr</sub>(k)</span>. Wo v<sub>ph</sub> mit k abnimmt, ist v<sub>gr</sub> &lt; v<sub>ph</sub>; wo v<sub>ph</sub> zunimmt, ist v<sub>gr</sub> &gt; v<sub>ph</sub> (v<sub>gr</sub> = v<sub>ph</sub> + k dv<sub>ph</sub>/dk).`;
+  }
+}
+let dispLayout=null,dragging=false;
+function setK0FromX(px){if(!dispLayout)return;const M=MED[P.med];let k=(px-dispLayout.L)/dispLayout.w*dispLayout.kM;k=Math.max(M.kmin,Math.min(M.kmax,k));
+  k=Math.round(k/M.kst)*M.kst;P.k0s[P.med]=+k.toFixed(4);$('#p-k0').value=P.k0s[P.med];showVals();scheduleReset();}
+const dcv=$('#disp');
+dcv.addEventListener('pointerdown',e=>{dragging=true;dcv.setPointerCapture(e.pointerId);setK0FromX(e.clientX-dcv.getBoundingClientRect().left);});
+dcv.addEventListener('pointermove',e=>{if(dragging)setK0FromX(e.clientX-dcv.getBoundingClientRect().left);});
+['pointerup','pointercancel'].forEach(ev=>dcv.addEventListener(ev,()=>{dragging=false;}));
+dcv.addEventListener('keydown',e=>{const ik=$('#p-k0');if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.key==='ArrowRight'?ik.stepUp():ik.stepDown();ik.dispatchEvent(new Event('input'));}});
+
+function phaseText(){if(!S)return '';const d=S.vpE-S.vgE,rel=Math.abs(d)/S.vpE;
+  if(rel<0.005)return '<b>v<sub>ph</sub> = v<sub>gr</sub>:</b> Wellenberge und Paket laufen gemeinsam. Das Paket behält seine Form.';
+  const pk=S.beat?'die Schwebung':'das Paket';
+  if(d>0)return `<b>v<sub>ph</sub> &gt; v<sub>gr</sub>:</b> Die Wellenberge laufen schneller als ${pk}. Sie entstehen hinten, wandern nach vorn und verschwinden dort.`;
+  return `<b>v<sub>ph</sub> &lt; v<sub>gr</sub>:</b> ${pk[0].toUpperCase()+pk.slice(1)} überholt die Wellenberge. Sie entstehen vorn, wandern nach hinten und verschwinden dort.`;}
+function drawAll(){if(!S)return;if(readColors()&&S.img){S.img=null;}
+  $('#tm').textContent='t = '+NF(1).format(S.t/S.T0)+' Perioden';
+  $('#ph').innerHTML=phaseText();
+  drawMain();drawDisp();}
+
+function sw(col,dash,fill){return `<svg width="22" height="10" aria-hidden="true">${fill?`<rect x="1" y="1" width="20" height="8" fill="${fill}"/>`:`<line x1="1" y1="5" x2="21" y2="5" stroke="${col}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''}/>`}</svg>`;}
+function sym(col,shape){return `<svg width="14" height="14" aria-hidden="true">${shape==='d'?`<path d="M7 1 L13 7 L7 13 L1 7 Z" fill="${col}"/>`:`<circle cx="7" cy="7" r="5" fill="${col}"/>`}</svg>`;}
+function buildLegend(){const beat=P.mode==='beat',items=[];
+  if(beat&&show.comp)items.push([sw('var(--c-k1)'),'Welle 1'],[sw('var(--c-k2)'),'Welle 2']);
+  items.push([sw('var(--c-wave)'),beat?'Summe':'Welle u(x, t)']);
+  if(show.env)items.push([sw(null,null,'color-mix(in srgb, var(--c-gr) 20%, transparent)'),'Einhüllende']);
+  if(show.mk)items.push([sym('var(--c-ph)','d'),'Wellenberg (läuft mit v<sub>ph</sub>)'],[sym('var(--c-gr)'),'Maximum der Einhüllenden (läuft mit v<sub>gr</sub>)']);
+  if(MED[P.med].light)items.push([sw('var(--c-light)','7 5'),'Lichtsignal (c)']);
+  $('#legend').innerHTML=items.map(([s,t])=>`<span>${s}<em class="lt">${t}</em></span>`).join('');}
+
+/* ----- Schleife ----- */
+let lastTs=0,lastTab=0;
+function frameLoop(ts){
+  const dt=lastTs?Math.min(0.05,(ts-lastTs)/1000):0;lastTs=ts;
+  if(running&&S){
+    const dtt=tempo*S.T0*dt;S.t+=dtt;
+    addRows(40);computeNow();track(S,dtt);
+    if(finished(S)){S=createRun(runParams());computeNow();}
+    drawAll();
+    if(ts-lastTab>250){updateTable();lastTab=ts;}
+  }
+  requestAnimationFrame(frameLoop);}
+
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);drawAll();}
+new ResizeObserver(resize).observe($('.plotbox'));new ResizeObserver(resize).observe($('#disp').parentElement);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+readColors();buildControls();sync();setTempo(2.5);reset();setRunning(true);
+requestAnimationFrame(frameLoop);
+</script>
+
+</body>
+</html>
