@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interaktive Visualisierung: Ein Laserpointer schwenkt über einen kreisförmigen Schirm. Der Lichtfleck kann schneller als das Licht wandern, trägt aber kein Signal von A nach B – mit Weg-Zeit-Diagramm, Minkowski-Diagramm und bewegtem Beobachter.">
+<title>Der überlichtschnelle Lichtfleck – Tutorials – Ref4EP</title>
+<link rel="alternate" hreflang="de" href="https://www.ref4ep.de/tutorials/lichtfleck/">
+<link rel="alternate" hreflang="en" href="https://www.ref4ep.de/en/tutorials/lichtfleck/">
+<style>
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+:root{
+  /* Layout: links Aufbau, Mitte Draufsicht + Weg-Zeit-Diagramm und Werte, rechts Physik */
+  --bg:#e9edf1; --panel:#fbfcfd; --ink:#14202b; --muted:#566573; --line:#d2dae1; --stage:#ffffff; --grid:#e8edf1;
+  --accent:#0b6767; --on-accent:#ffffff;
+  --c-laser:#d0182f; --c-aim:#566573; --c-sig:#1f5fc2; --c-screen:#8a99a6; --c-person:#14202b;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-math:"Source Serif 4",Cambria,"Times New Roman",serif;
+  --r:7px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b;
+    --accent:#47b6ae; --on-accent:#06110f;
+    --c-laser:#ff4d5e; --c-aim:#8d9eab; --c-sig:#62a1ff; --c-screen:#5b6b78; --c-person:#e1e8ed; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b;
+  --accent:#47b6ae; --on-accent:#06110f;
+  --c-laser:#ff4d5e; --c-aim:#8d9eab; --c-sig:#62a1ff; --c-screen:#5b6b78; --c-person:#e1e8ed; color-scheme:dark;
+}
+.r4bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;font-size:12.5px;color:var(--muted)}
+.r4bar a{color:var(--accent);text-decoration:none}.r4bar a:hover{text-decoration:underline}
+.r4bar .lang{margin-left:auto}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+.wrap{max-width:1720px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-block:16px 12px}
+header.top h1{font-family:var(--f-head);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0}
+header.top .sub{color:var(--muted);margin:0}
+.app{display:grid;gap:14px;grid-template-columns:272px minmax(0,1fr) 350px;grid-template-areas:"params stage info";align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.params{grid-area:params;padding:12px 14px 14px}
+.stage{grid-area:stage;min-width:0;display:flex;flex-direction:column;gap:10px}
+.info{grid-area:info;padding:16px 18px;min-width:0}
+h2.lab{font-family:var(--f-head);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 8px}
+/* Regler */
+.ctl{display:flex;flex-direction:column;gap:2px;margin-bottom:11px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl label{font-weight:500}
+.ctl label i,.m i{font-family:var(--f-math);font-style:italic;font-size:1.08em}
+.ctl output{white-space:nowrap;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--accent);text-align:right}
+.ctl .hint{font-size:11.5px;color:var(--muted);line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+label.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px;cursor:pointer;user-select:none;line-height:1.35}
+label.chk input{accent-color:var(--accent);margin:2px 0 0}
+.params label.chk{margin:-2px 0 10px}
+.chk .hint{display:block;font-size:11.5px;color:var(--muted)}
+.ctl-tip{font-size:11.5px;color:var(--muted);margin:2px 0 10px;line-height:1.4}
+.ctl-tip kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--panel)}
+.sep{border:0;border-top:1px solid var(--line);margin:14px 0 12px}
+.btn{font:inherit;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+select.sel{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;margin-bottom:12px}
+/* Bühne */
+.plotbox{border:1px solid var(--line);border-radius:var(--r);background:var(--stage);padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.status{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;min-height:2.9em}
+.status .tm{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status .ph{font-size:13px;color:var(--muted)}
+.status .ph b{color:var(--ink);font-weight:600}
+.topwrap{position:relative;height:clamp(420px,62vh,680px)}
+.topwrap canvas,.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{flex:none}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.transport .slide{display:flex;align-items:center;gap:8px;flex:1;min-width:220px}
+.transport .slide input{flex:1}
+.transport output{font-family:var(--f-mono);font-size:12.5px;min-width:150px;color:var(--muted)}
+.below{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.chartbox,.numbox{padding:10px 12px;min-width:0}
+.chartwrap{position:relative;height:300px}
+.obsbox{padding:10px 12px 12px}
+.obshead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:8px}
+.obshead h2.lab{margin:0}
+.obshead .ctl{flex:1;min-width:240px;margin:0}
+.obsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.obsgrid h3{font-size:12.5px;font-weight:600;margin:0 0 4px}
+.obsnote{font-size:13px;margin-top:8px;padding:7px 9px;border-radius:6px;border:1px solid var(--line);line-height:1.45}
+.chartnote{font-size:11.5px;color:var(--muted);margin-top:4px;min-height:1.2em}
+.numbox .tw{overflow-x:auto}
+table.num{border-collapse:collapse;width:100%;font-size:12.5px}
+table.num th,table.num td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}
+table.num td:first-child{text-align:left;font-family:var(--f-ui)}
+table.num td{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.num td:first-child{white-space:normal}
+table.num i{font-family:var(--f-math)}
+.verdict{font-size:12.5px;margin-top:8px;padding:7px 9px;border-radius:6px;border:1px solid var(--line);line-height:1.4}
+/* Info */
+.info h3{font-family:var(--f-head);font-weight:600;font-size:22px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.info p{margin:0 0 10px;max-width:65ch}
+.info b{font-weight:600}
+.info a{color:var(--accent)}
+.info h4{font-family:var(--f-head);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 6px}
+.formula{font-family:var(--f-math);font-size:17px;line-height:1.55;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 2px;margin:4px 0 12px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.formula small{font-family:var(--f-ui);font-size:12px;color:var(--muted)}
+.m{font-family:var(--f-math)}
+.cl{color:var(--c-laser);font-weight:600}
+.cs{color:var(--c-sig);font-weight:600}
+.co{color:var(--accent);font-weight:600}
+.foot{font-size:12px;color:var(--muted);margin-top:14px;max-width:110ch}
+details.model summary{cursor:pointer;font-weight:500;color:var(--ink)}
+details.model p{margin:6px 0 0}
+@media (max-width:1280px){
+  .app{grid-template-columns:272px minmax(0,1fr);grid-template-areas:"params stage" "info info"}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "params" "info"}
+  .below,.obsgrid{grid-template-columns:minmax(0,1fr)}
+  .topwrap{height:clamp(320px,92vw,560px)}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="r4bar" aria-label="Ref4EP"><a href="/">Ref4EP</a><span aria-hidden="true">/</span><a href="/tutorials/">Tutorials</a><span aria-hidden="true">/</span><span>Der überlichtschnelle Lichtfleck</span><a class="lang" href="/en/tutorials/lichtfleck/" hreflang="en" lang="en" title="English">EN</a></nav>
+<header class="top">
+  <h1>Lichtfleck-Labor</h1>
+  <p class="sub">Ein Laserpointer schwenkt über einen Schirm: Wie schnell wandert der Lichtfleck?</p>
+</header>
+
+<div class="app">
+  <section class="panel params" aria-label="Einstellungen">
+    <h2 class="lab">Beispiel</h2>
+    <select class="sel" id="preset" aria-label="Beispiel"></select>
+    <h2 class="lab">Aufbau</h2>
+    <div class="ctl">
+      <div class="row"><label for="p-R">Radius <i>R</i> des Schirms</label><output id="o-R"></output></div>
+      <input type="range" id="p-R" min="0" max="12" step="0.01">
+      <div class="hint" id="hint-R"></div>
+    </div>
+    <div class="ctl">
+      <div class="row"><label for="p-w">Winkelgeschw. <i>ω</i></label><output id="o-w"></output></div>
+      <input type="range" id="p-w" min="-2" max="3" step="0.01">
+      <div class="hint" id="hint-w"></div>
+    </div>
+    <div class="ctl">
+      <div class="row"><label for="p-a">Schwenkwinkel <i>α</i></label><output id="o-a"></output></div>
+      <input type="range" id="p-a" min="5" max="330" step="1">
+      <div class="hint" id="hint-a"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="p-pre"> <span>Laser war vor dem Schwenk schon an<span class="hint">sonst wird er zu Beginn des Schwenks eingeschaltet</span></span></label>
+    <hr class="sep">
+    <h2 class="lab">Anzeige</h2>
+    <label class="chk"><input type="checkbox" id="o-dots" checked> <span>Lichtportionen<span class="hint">einzelne Stücke des Strahls, jedes läuft geradlinig nach außen</span></span></label>
+    <label class="chk"><input type="checkbox" id="o-aim" checked> <span>Zielrichtung des Pointers</span></label>
+    <label class="chk"><input type="checkbox" id="o-sig" checked> <span>Lichtsignal von A<span class="hint">wird ausgesandt, sobald der Fleck A verlässt</span></span></label>
+    <button class="btn" type="button" id="defaults">Standardwerte</button>
+    <p class="ctl-tip" style="margin-top:10px"><kbd>Leertaste</kbd>: Start/Pause, <kbd>R</kbd>: Neustart, <kbd>←</kbd> <kbd>→</kbd>: Einzelschritt.</p>
+  </section>
+
+  <main class="stage">
+    <div class="plotbox">
+      <div class="status"><span class="tm" id="tm"></span><span class="ph" id="ph"></span></div>
+      <div class="topwrap"><canvas id="top" aria-label="Draufsicht: Person im Mittelpunkt eines kreisförmigen Schirms, Laserstrahl, Lichtfleck und die Punkte A und B"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="transport">
+      <button class="btn primary" type="button" id="play">Pause</button>
+      <button class="btn" type="button" id="restart">Neustart</button>
+      <div class="slide"><label for="scrub">Zeit</label><input type="range" id="scrub" min="0" max="1000" step="1"></div>
+      <div class="slide"><label for="tempo">Tempo</label><input type="range" id="tempo" min="0" max="100" step="1"><output id="tempoOut"></output></div>
+    </div>
+    <div class="below">
+      <div class="panel chartbox">
+        <h2 class="lab">Weg-Zeit-Diagramm</h2>
+        <div class="chartwrap"><canvas id="st" aria-label="Weg-Zeit-Diagramm: Bogenlänge von A aus für Zielrichtung und Lichtfleck"></canvas></div>
+        <div class="chartnote" id="stNote"></div>
+      </div>
+      <div class="panel numbox">
+        <h2 class="lab">Werte</h2>
+        <div class="tw"><table class="num"><tbody id="num"></tbody></table></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+    <div class="panel obsbox" id="obsbox">
+      <div class="obshead">
+        <h2 class="lab">Bewegter Beobachter</h2>
+        <div class="ctl">
+          <div class="row"><label for="p-u">Geschwindigkeit <i>u</i> parallel zur Sehne (A → B positiv)</label><output id="o-u"></output></div>
+          <input type="range" id="p-u" min="-0.99" max="0.99" step="0.01">
+        </div>
+      </div>
+      <div class="obsgrid">
+        <div><h3>Minkowski-Diagramm im Ruhesystem der Person</h3><div class="chartwrap"><canvas id="mk" aria-label="Minkowski-Diagramm: Ort entlang der Sehne gegen c mal Zeit, mit Lichtkegel von A und Gleichzeitigkeitslinie des Beobachters"></canvas></div></div>
+        <div><h3>Wann der Fleck wo ist – in der Zeit des Beobachters</h3><div class="chartwrap"><canvas id="ob" aria-label="Bogen ab A gegen die Zeit im System des Beobachters"></canvas></div></div>
+      </div>
+      <div class="legend" style="margin-top:6px">
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--c-laser)" stroke-width="2.5"/></svg>Fleck</span>
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--c-sig)" stroke-width="1.5" stroke-dasharray="5 3"/></svg>Lichtkegel von A (Lichtsignale)</span>
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--accent)" stroke-width="2"/></svg>für den Beobachter gleichzeitig mit „A verlassen“</span>
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 3" opacity=".7"/></svg>Weltlinie des Beobachters</span>
+        <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 3"/></svg>gleichzeitig für die Person</span>
+        <span><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill="var(--c-sig)"/></svg>Lichtsignal von A bei B</span>
+      </div>
+      <div class="obsnote" id="obNote"></div>
+    </div>
+  </main>
+
+  <aside class="panel info" id="info">
+    <h3>Wie schnell wandert ein Lichtfleck?</h3>
+    <p>Eine Person steht im Mittelpunkt eines kreisförmigen Schirms mit dem Radius <i class="m">R</i> und zielt mit einem Laserpointer auf den Punkt A. Dann dreht sie sich mit konstanter Winkelgeschwindigkeit <i class="m">ω</i> um den Winkel <i class="m">α</i>, bis sie auf B zielt.</p>
+    <h4>Jedes Licht läuft geradeaus</h4>
+    <p>Jede Portion Licht verlässt den Pointer in der Richtung, in die er gerade zeigt, und läuft geradlinig mit <i class="m">c</i> nach außen. Am Schirm kommt sie nach der Zeit <i class="m">R</i>/<i class="m">c</i> an. Der Fleck zeigt also immer, wohin der Pointer vor <i class="m">R</i>/<i class="m">c</i> gezielt hat.</p>
+    <div class="formula">
+      <div><i>φ</i><sub>Fleck</sub>(<i>t</i>) = <i>φ</i><sub>Ziel</sub>(<i>t</i> − <i>R</i>/<i>c</i>)</div>
+      <div><i>v</i><sub>Fleck</sub> = <i>ωR</i> &nbsp;&nbsp;&nbsp; Nachlaufwinkel Δ<i>φ</i> = <i>ωR</i>/<i>c</i></div>
+    </div>
+    <h4>Verzögert, aber nicht verlangsamt</h4>
+    <p>Alle Punkte des Schirms sind gleich weit entfernt, die Verzögerung ist überall dieselbe. Der ganze Ablauf erscheint auf dem Schirm um <i class="m">R</i>/<i class="m">c</i> später, dauert dort aber genauso lange wie die Drehung: <i class="m">α</i>/<i class="m">ω</i>. Der Fleck läuft deshalb mit <i class="m">v</i> = <i class="m">ωR</i>, und dafür gibt es keine Obergrenze. Schneller als <i class="m">c</i> wird er, sobald <i class="m">ω</i> &gt; <i class="m">c</i>/<i class="m">R</i> ist; beim Mond als Schirm reichen dafür 0,78 rad/s.</p>
+    <h4>Der Strahl ist gekrümmt</h4>
+    <p>Während der Drehung liegt das ausgesandte Licht auf einer Spirale, obwohl jede Portion geradeaus läuft – wie das Wasser aus einem geschwenkten Gartenschlauch. Die Portionen, die B treffen, waren nie in der Nähe von A.</p>
+    <h4>Kein Signal von A nach B</h4>
+    <p>Was am Fleck schneller als <i class="m">c</i> ist, ist keine Wirkung, die von A nach B gelangt. Jedes Aufleuchten hat seine eigene Ursache im Mittelpunkt, und jede läuft mit <i class="m">c</i>. Hält bei A jemand die Hand in den Strahl, leuchtet B trotzdem auf. Ein echtes Signal von A braucht für die Sehne 2<i class="m">R</i> sin(<i class="m">α</i>/2) mindestens die Zeit 2<i class="m">R</i> sin(<i class="m">α</i>/2)/<i class="m">c</i> (<span class="cs">blau</span>: Kugelwelle und Punkt auf der Sehne). Ist der Fleck schneller dort, kann B aus seinem Aufleuchten nichts über A erfahren, sondern nur etwas über die Person.</p>
+    <h4>Bewegter Beobachter</h4>
+    <p>Ist der Fleck schneller als ein Lichtsignal von A, liegt „Fleck erreicht B“ außerhalb des Lichtkegels von „Fleck verlässt A“: Die Ereignisse sind <b>raumartig</b> getrennt. Ihre Reihenfolge hängt dann vom Bezugssystem ab. Ein Beobachter, der schneller als <i class="m">u</i><sub>c</sub> = <i class="m">c</i>²Δ<i class="m">t</i>/Sehne parallel zur Sehne fliegt, misst, dass B zuerst aufleuchtet – für ihn läuft der Fleck von B nach A. Könnte der Fleck ein Signal tragen, käme für diesen Beobachter die Wirkung vor der Ursache. Das Lichtsignal von A dagegen kommt für jeden Beobachter nach dem Aussenden an.</p>
+    <p>Ebenso bei Wellen: Die Wellenberge einer EM-Welle im Plasma laufen mit <i class="m">v</i><sub>ph</sub> &gt; <i class="m">c</i>, weil sie an jedem Ort aus der Überlagerung neu entstehen. Signale laufen mit der Gruppengeschwindigkeit; mehr dazu im Tutorial <a href="/tutorials/wellenpaket/">Phasen- und Gruppengeschwindigkeit</a>.</p>
+  </aside>
+</div>
+<details class="foot model">
+  <summary>Modell</summary>
+  <p>Vakuum, Lichtgeschwindigkeit c = 299 792 458 m/s. Die Person ist punktförmig und steht im Mittelpunkt des kreisförmigen Schirms. Der Pointer zielt bis t = 0 auf A, dreht sich dann mit konstanter Winkelgeschwindigkeit ω (Start und Stopp ohne Übergang) gegen den Uhrzeigersinn um α und zielt danach auf B. Jede Lichtportion läuft vom Mittelpunkt aus radial mit c in die Richtung, in die der Pointer bei ihrer Aussendung zeigte; die Strahlaufweitung ist vernachlässigt. Das Bild zeigt die gleichzeitigen Orte im Ruhesystem der Person, nicht das, was sie sieht: Das Streulicht vom Schirm braucht noch einmal R/c zurück, für alle Punkte gleich lang, sodass auch das gesehene Bild nur verschoben ist. Das Lichtsignal von A wird ausgesandt, wenn der Fleck A verlässt (t = R/c), und läuft als Kugelwelle; B erreicht es frühestens nach der Sehnenlänge 2R sin(α/2) geteilt durch c. Die Punkte im Bild sind Lichtportionen in festen Zeitabständen: R/(16c) für den geraden Strahl, zusätzlich zwölf während der Drehung. Bewegter Beobachter: Lorentz-Transformation t′ = γ(t − u x/c²) mit x entlang der Sehne von A nach B; gezeigt sind Koordinatenzeiten im System des Beobachters (synchronisierte Uhren), nicht das, was er sieht. Die Animation läuft in Zeitlupe; Zeiten und Strecken in der Tabelle sind SI-Werte.</p>
+</details>
+</div>
+
+<script>
+/*CORE-START*/
+const C0=299792458;
+const DEF={lgR:Math.log10(384400e3),lgW:Math.log10(3),aDeg:60,pre:true,u:0.5};
+const PRESETS=[
+  {n:'Erde–Mond, schneller Schwenk aus dem Handgelenk',lgR:Math.log10(384400e3),lgW:Math.log10(3),aDeg:60},
+  {n:'Erde–Mond, gemächliche Drehung',lgR:Math.log10(384400e3),lgW:Math.log10(0.1),aDeg:60},
+  {n:'Erde–Mond, Fleck genau mit c (ω = c/R)',lgR:Math.log10(384400e3),lgW:Math.log10(C0/384400e3),aDeg:60},
+  {n:'Hörsaal, R = 10 m',lgR:1,lgW:Math.log10(3),aDeg:60},
+  {n:'Schirm in 1 AE Entfernung (Erde–Sonne)',lgR:Math.log10(1.495978707e11),lgW:Math.log10(0.05),aDeg:90}
+];
+// abgeleitete Größen aus den Reglern
+function derive(P){
+  const R=Math.pow(10,P.lgR),w=Math.pow(10,P.lgW),a=P.aDeg*Math.PI/180;
+  const tau=R/C0,T=a/w,beta=w*R/C0,phiA=Math.PI/2-a/2,chord=2*R*Math.sin(a/2);
+  const tB=tau+T,tSig=tau+chord/C0,tE=Math.max(tB,tSig),D=tE;
+  return {R,w,a,tau,T,beta,phiA,phiB:phiA+a,chord,pre:P.pre,
+    tA:tau,tB,tSig,t0:-0.12*D,t1:tE+0.12*D,D};
+}
+// Zielwinkel relativ zu A: 0 bis t = 0, dann ωt, ab α/ω konstant α
+function theta(M,t){return t<=0?0:t>=M.T?M.a:M.w*t;}
+const isOn=(M,te)=>M.pre||te>=0;
+// Winkel des Flecks auf dem Schirm (absolut) oder null, wenn noch kein Licht angekommen ist
+function spotPhi(M,t){const te=t-M.tau;return isOn(M,te)?M.phiA+theta(M,te):null;}
+function aimPhi(M,t){return M.phiA+theta(M,t);}
+// Emissionszeiten des Lichts, das zur Zeit t unterwegs ist: [lo, t]
+function flightRange(M,t){const lo=M.pre?t-M.tau:Math.max(t-M.tau,0);return lo<t?[lo,t]:null;}
+// Strahl als Polylinie: r in Einheiten von R, φ absolut
+function beamPoints(M,t,N=260){
+  const fr=flightRange(M,t);if(!fr)return [];const [lo,hi]=fr;const ts=[lo,hi];
+  for(const b of [0,M.T])if(b>lo&&b<hi)ts.push(b);
+  for(let i=1;i<N;i++)ts.push(lo+(hi-lo)*i/N);
+  ts.sort((x,y)=>x-y);
+  return ts.map(te=>({r:(t-te)/M.tau,phi:M.phiA+theta(M,te),te}));
+}
+// Lichtportionen: feste Emissionszeiten (R/(16c)-Raster plus zwölf während der Drehung)
+function packets(M,t){
+  const fr=flightRange(M,t);if(!fr)return [];const [lo,hi]=fr;const out=[];const d=M.tau/16;
+  for(let k=Math.ceil(lo/d);k*d<=hi;k++)out.push(k*d);
+  for(let j=0;j<=12;j++){const te=j*M.T/12;if(te>=lo&&te<=hi&&!out.some(x=>Math.abs(x-te)<d/6))out.push(te);}
+  return out.map(te=>({r:(t-te)/M.tau,phi:M.phiA+theta(M,te),te}));
+}
+// Phase des Ablaufs als Text
+function phaseText(M,t){
+  const ps=t<0?'A':t<M.T?'turn':'B';const sp=spotPhi(M,t);
+  const ss=sp===null?'none':t<M.tA?'A':t<M.tB?'move':'B';
+  if(ss==='none')return ps==='A'?'<b>Der Laser ist noch aus.</b>':'<b>Das Licht ist unterwegs</b>, der Schirm ist noch dunkel.';
+  if(ss==='A'&&ps==='A')return '<b>Die Person zielt auf A</b>, der Fleck steht auf A.';
+  if(ss==='A'&&ps==='turn')return '<b>Die Person dreht sich, der Fleck steht noch auf A:</b> Das Licht, das jetzt ankommt, wurde vor dem Schwenk ausgesandt.';
+  if(ss==='A'&&ps==='B')return '<b>Die Person zielt schon auf B, der Fleck steht noch auf A:</b> Das Licht vom Schwenk ist noch unterwegs.';
+  if(ss==='move'&&ps==='turn')return '<b>Die Person dreht sich, der Fleck läuft hinterher</b>, um den Winkel <i>ωR</i>/<i>c</i> zurück.';
+  if(ss==='move'&&ps==='B')return '<b>Die Person zielt schon auf B, der Fleck wandert noch.</b>';
+  return '<b>Der Fleck ist auf B angekommen.</b>';
+}
+// Fleckereignisse entlang des Bogens: x entlang der Sehne (ab A), Δt ab dem Verlassen von A
+function spotEvents(M,N=240){
+  const ex=(Math.cos(M.phiB)-Math.cos(M.phiA))*M.R/M.chord,ey=(Math.sin(M.phiB)-Math.sin(M.phiA))*M.R/M.chord,out=[];
+  for(let i=0;i<=N;i++){const ph=M.phiA+M.a*i/N;
+    out.push({s:M.a*i/N*M.R,x:M.R*((Math.cos(ph)-Math.cos(M.phiA))*ex+(Math.sin(ph)-Math.sin(M.phiA))*ey),dt:M.T*i/N});}
+  return out;
+}
+// Lorentz-Transformation entlang der Sehne: Zeitdifferenz im System des Beobachters (u in Einheiten von c)
+function boostDt(dt,x,u){const g=1/Math.sqrt(1-u*u);return g*(dt-u*x/C0);}
+// Grenzgeschwindigkeit (in Einheiten von c), ab der B vor A liegt; >=1: nie
+const uCrit=M=>C0*M.T/M.chord;
+/*CORE-END*/
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const NF=d=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function num(x,sig=3){if(x===null||!isFinite(x))return '—';return new Intl.NumberFormat('de-DE',{maximumSignificantDigits:sig}).format(x).replace('-','−');}
+function sci(x,sig=3){if(!isFinite(x))return '—';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x))+1e-9);const m=x/Math.pow(10,e);
+  return num(m,sig)+'·10'+String(e).split('').map(ch=>SUP[ch]).join('');}
+const TU=[[1,'s'],[1e-3,'ms'],[1e-6,'µs'],[1e-9,'ns']];
+function tUnit(span){for(const u of TU)if(span>=u[0]*0.999)return u;return TU[TU.length-1];}
+function fTime(s,sig=3){if(Math.abs(s)>=3600*0.999)return num(s/3600,sig)+' h';if(Math.abs(s)>=60*0.999)return num(s/60,sig)+' min';const u=tUnit(Math.abs(s)||1e-12);return num(s/u[0],sig)+' '+u[1];}
+function fLen(m){if(m>=1e10)return sci(m/1e3)+' km';if(m>=1e3)return num(m/1e3,4)+' km';if(m>=1)return num(m,3)+' m';return num(m*100,3)+' cm';}
+function fVel(v){return (v>=1e5?sci(v):num(v,3))+' m/s';}
+function fDeg(d){return (d>=0.01&&d<1e4?num(d,3):sci(d,2))+'°';}
+function fBeta(b){return b>=0.01?num(b,3):sci(b,2);}
+
+/* ----- Zustand ----- */
+let P=Object.assign({},DEF),M=derive(P),t=M.t0,running=true,hold=0,tempo=1,dragging=false;
+const show={dots:true,aim:true,sig:true};
+
+function initPresets(){const s=$('#preset');s.innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('')+'<option value="x">eigene Werte</option>';
+  s.addEventListener('change',()=>{const p=PRESETS[+s.value];if(!p)return;Object.assign(P,{lgR:p.lgR,lgW:p.lgW,aDeg:p.aDeg});sync();restart();});}
+function presetIndex(){return PRESETS.findIndex(p=>Math.abs(p.lgR-P.lgR)<1e-6&&Math.abs(p.lgW-P.lgW)<1e-6&&p.aDeg===P.aDeg);}
+function sync(){
+  $('#p-R').value=P.lgR;$('#p-w').value=P.lgW;$('#p-a').value=P.aDeg;$('#p-pre').checked=P.pre;
+  $('#p-u').value=P.u;$('#o-u').textContent=`u = ${NF(2).format(P.u).replace('-','−')} c`;
+  const R=Math.pow(10,P.lgR),w=Math.pow(10,P.lgW);
+  $('#o-R').textContent=fLen(R);
+  $('#hint-R').innerHTML=`Lichtlaufzeit <i class="m">R</i>/<i class="m">c</i> = ${fTime(R/C0)}`;
+  $('#o-w').textContent=num(w,3)+' rad/s';
+  $('#hint-w').innerHTML=`${num(w*180/Math.PI,3)} °/s · Fleck mit <i class="m">c</i> bei <i class="m">ω</i> = <i class="m">c</i>/<i class="m">R</i> = ${num(C0/R,3)} rad/s`;
+  $('#o-a').textContent=P.aDeg+'°';
+  $('#hint-a').innerHTML=`Schwenkdauer <i class="m">α</i>/<i class="m">ω</i> = ${fTime(P.aDeg*Math.PI/180/w)}`;
+  const pi=presetIndex();$('#preset').value=pi>=0?String(pi):'x';
+}
+function restart(){M=derive(P);t=M.t0;hold=0;setRunning(true);updateTable();drawAll();}
+function setRunning(on){running=on;$('#play').textContent=on?'Pause':'Start';}
+function setTempo(v){tempo=v;$('#tempo').value=Math.round((Math.log(v)/Math.log(20)+1)*50);updateTempoOut();}
+function updateTempoOut(){const span=M.t1-M.t0,dur=12/tempo;$('#tempoOut').textContent=`1 s ≙ ${fTime(span/dur,2)}`;}
+
+$('#p-R').addEventListener('input',e=>{P.lgR=+e.target.value;sync();restart();});
+$('#p-w').addEventListener('input',e=>{P.lgW=+e.target.value;sync();restart();});
+$('#p-a').addEventListener('input',e=>{P.aDeg=+e.target.value;sync();restart();});
+$('#p-pre').addEventListener('change',e=>{P.pre=e.target.checked;restart();});
+$('#p-u').addEventListener('input',e=>{P.u=+e.target.value;sync();drawObs();});
+for(const k of ['dots','aim','sig'])$('#o-'+k).addEventListener('change',e=>{show[k]=e.target.checked;buildLegend();drawAll();});
+$('#defaults').addEventListener('click',()=>{P=Object.assign({},DEF);for(const k in show){show[k]=true;$('#o-'+k).checked=true;}setTempo(1);sync();buildLegend();restart();});
+$('#play').addEventListener('click',()=>{if(!running&&t>=M.t1){t=M.t0;hold=0;}setRunning(!running);});
+$('#restart').addEventListener('click',restart);
+$('#tempo').addEventListener('input',e=>{tempo=Math.pow(20,+e.target.value/50-1);updateTempoOut();});
+const scrub=$('#scrub');
+scrub.addEventListener('input',()=>{dragging=true;setRunning(false);t=M.t0+(M.t1-M.t0)*scrub.value/1000;hold=0;drawAll();});
+scrub.addEventListener('change',()=>{dragging=false;});
+function step(dir){setRunning(false);t=Math.min(M.t1,Math.max(M.t0,t+dir*(M.t1-M.t0)/400));drawAll();}
+document.addEventListener('keydown',e=>{if(e.target instanceof Element&&e.target.closest('input,select,textarea,button'))return;
+  if(e.code==='Space'){e.preventDefault();$('#play').click();}
+  else if(e.key==='r'||e.key==='R')restart();
+  else if(e.key==='ArrowRight'){e.preventDefault();step(1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}});
+
+/* ----- Tabelle ----- */
+function updateTable(){
+  const rows=[
+    ['Lichtlaufzeit zum Schirm <i>R</i>/<i>c</i>',fTime(M.tau)],
+    ['Schwenkdauer <i>α</i>/<i>ω</i>',fTime(M.T)],
+    ['Fleckgeschwindigkeit <i>v</i> = <i>ωR</i>',fVel(M.w*M.R)],
+    ['<i>v</i>/<i>c</i>',fBeta(M.beta)],
+    ['Nachlaufwinkel <i>ωR</i>/<i>c</i>'+(M.beta>M.a?'<br><small style="color:var(--muted)">größer als <i>α</i>: Die Drehung ist vorbei, bevor sich der Fleck bewegt</small>':''),fDeg(M.beta*180/Math.PI)],
+    ['Bogen A–B, <i>αR</i>',fLen(M.a*M.R)],
+    ['Sehne A–B, 2<i>R</i> sin(<i>α</i>/2)',fLen(M.chord)],
+    ['Fleck verlässt A bei <i>t</i> =',fTime(M.tA,4)],
+    ['Fleck erreicht B bei <i>t</i> =',fTime(M.tB,4)],
+    ['Lichtsignal von A erreicht B bei <i>t</i> =',fTime(M.tSig,4)]
+  ];
+  $('#num').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const fast=M.tB<M.tSig,crit=M.a/(2*Math.sin(M.a/2));
+  $('#verdict').innerHTML=(M.beta>1?`Der Fleck ist <b>schneller als das Licht</b> (<i class="m">v</i> = ${fBeta(M.beta)} <i class="m">c</i>). `:`Der Fleck ist langsamer als das Licht. `)
+    +(fast?`Er erreicht B <b>vor</b> jedem Signal, das A beim Verlassen des Flecks aussenden könnte.`
+          :`Ein Lichtsignal von A wäre vor dem Fleck bei B.`)
+    +` Grenze: <i class="m">v</i>/<i class="m">c</i> = (<i class="m">α</i>/2)/sin(<i class="m">α</i>/2) = ${num(crit,3)}.`;
+  updateTempoOut();
+}
+
+/* ----- Zeichnen ----- */
+let dpr=Math.min(2,window.devicePixelRatio||1);
+function ctxOf(cv){const r=cv.getBoundingClientRect();const W=Math.max(10,r.width),H=Math.max(10,r.height);
+  const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);return {c,W,H};}
+function colors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  return {ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),stage:g('--stage'),laser:g('--c-laser'),aim:g('--c-aim'),sig:g('--c-sig'),screen:g('--c-screen'),person:g('--c-person'),accent:g('--accent'),mono:g('--f-mono'),ui:g('--f-ui'),math:g('--f-math')};}
+function hexA(col,a){if(col.startsWith('#')&&col.length===7){const n=parseInt(col.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}return col;}
+function ticks(lo,hi,n){const span=hi-lo,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p;
+  const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+st*1e-6;v+=st)out.push(Math.abs(v)<st*1e-6?0:v);return {v:out,st};}
+function tl(v,st){const d=Math.max(0,-Math.floor(Math.log10(st)+1e-9));return NF(d).format(v).replace('-','−');}
+
+function drawTop(){
+  const {c,W,H}=ctxOf($('#top'));const K=colors();
+  const S=Math.min(W,H),cx=W/2,cy=H/2,Rp=0.41*S;
+  const X=(r,p)=>cx+Rp*r*Math.cos(p),Y=(r,p)=>cy-Rp*r*Math.sin(p);
+  // Winkel α am Mittelpunkt
+  c.fillStyle=hexA(K.accent,0.08);c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,Rp*0.2,-M.phiB,-M.phiA);c.closePath();c.fill();
+  c.strokeStyle=hexA(K.muted,0.6);c.lineWidth=1;c.setLineDash([3,3]);
+  for(const p of [M.phiA,M.phiB]){c.beginPath();c.moveTo(cx,cy);c.lineTo(X(1,p),Y(1,p));c.stroke();}
+  c.setLineDash([]);
+  c.fillStyle=K.muted;c.font=`italic 15px ${K.math}`;c.textAlign='center';c.textBaseline='middle';
+  const pm=(M.phiA+M.phiB)/2;c.fillText('α',X(0.25,pm),Y(0.25,pm));
+  // Schirm
+  c.strokeStyle=K.screen;c.lineWidth=5;c.beginPath();c.arc(cx,cy,Rp,0,2*Math.PI);c.stroke();
+  // Sehne und Lichtsignal von A
+  const sp=spotPhi(M,t);
+  if(show.sig){
+    c.strokeStyle=hexA(K.sig,0.35);c.lineWidth=1;c.setLineDash([2,4]);c.beginPath();c.moveTo(X(1,M.phiA),Y(1,M.phiA));c.lineTo(X(1,M.phiB),Y(1,M.phiB));c.stroke();c.setLineDash([]);
+    if(t>M.tA){const rho=(t-M.tA)*C0/M.R;
+      c.save();c.beginPath();c.arc(cx,cy,Rp-2.5,0,2*Math.PI);c.clip();
+      c.strokeStyle=K.sig;c.lineWidth=1.6;c.setLineDash([7,5]);c.beginPath();c.arc(X(1,M.phiA),Y(1,M.phiA),rho*Rp,0,2*Math.PI);c.stroke();c.setLineDash([]);
+      c.restore();
+      // Signalpunkt entlang der Sehne von A nach B, durchlaufener Teil durchgezogen
+      const f=Math.min(1,rho*M.R/M.chord),ax=X(1,M.phiA),ay=Y(1,M.phiA),bx=X(1,M.phiB),by=Y(1,M.phiB),qx=ax+(bx-ax)*f,qy=ay+(by-ay)*f;
+      c.strokeStyle=K.sig;c.lineWidth=2.2;c.beginPath();c.moveTo(ax,ay);c.lineTo(qx,qy);c.stroke();
+      c.fillStyle=K.sig;c.strokeStyle=K.stage;c.lineWidth=1.5;c.beginPath();c.arc(qx,qy,5,0,2*Math.PI);c.fill();c.stroke();
+      if(f>=1){c.strokeStyle=K.sig;c.lineWidth=2;c.beginPath();c.arc(bx,by,10,0,2*Math.PI);c.stroke();
+        c.fillStyle=K.sig;c.font=`12px ${K.ui}`;c.textAlign='center';c.textBaseline='middle';const pm3=(M.phiA+M.phiB)/2,lx=bx+(ax-bx)*0.3+Math.cos(pm3)*11,ly=by+(ay-by)*0.3-Math.sin(pm3)*11;c.fillText('Signal von A da',lx,ly);}
+    }
+  }
+  // beleuchtete Spur auf dem Schirm
+  if(sp!==null&&sp>M.phiA+1e-9){c.strokeStyle=hexA(K.laser,0.35);c.lineWidth=5;c.beginPath();c.arc(cx,cy,Rp,-sp,-M.phiA);c.stroke();}
+  // Strahl
+  const bp=beamPoints(M,t);
+  if(bp.length>1){c.save();c.strokeStyle=K.laser;c.lineWidth=2.4;c.shadowColor=K.laser;c.shadowBlur=8;c.lineJoin='round';
+    c.beginPath();bp.forEach((q,i)=>{const x=X(q.r,q.phi),y=Y(q.r,q.phi);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();c.restore();}
+  // Lichtportionen mit radialem Schweif
+  if(show.dots){for(const q of packets(M,t)){if(q.r>1)continue;const r0=Math.max(0,q.r-0.05);
+    const g=c.createLinearGradient(X(r0,q.phi),Y(r0,q.phi),X(q.r,q.phi),Y(q.r,q.phi));g.addColorStop(0,hexA(K.laser,0));g.addColorStop(1,hexA(K.laser,0.9));
+    c.strokeStyle=g;c.lineWidth=3;c.beginPath();c.moveTo(X(r0,q.phi),Y(r0,q.phi));c.lineTo(X(q.r,q.phi),Y(q.r,q.phi));c.stroke();
+    c.fillStyle=K.laser;c.strokeStyle=K.stage;c.lineWidth=1.2;c.beginPath();c.arc(X(q.r,q.phi),Y(q.r,q.phi),3.6,0,2*Math.PI);c.fill();c.stroke();}}
+  // Zielrichtung
+  const ap=aimPhi(M,t);
+  if(show.aim){c.strokeStyle=K.aim;c.fillStyle=K.stage;c.lineWidth=1.6;
+    const x1=X(1.045,ap),y1=Y(1.045,ap),ux=Math.cos(ap),uy=-Math.sin(ap),vx=-uy,vy=ux;
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x1+ux*13+vx*6,y1+uy*13+vy*6);c.lineTo(x1+ux*13-vx*6,y1+uy*13-vy*6);c.closePath();c.fill();c.stroke();
+    if(sp!==null&&Math.abs(ap-sp)>0.03){c.strokeStyle=hexA(K.aim,0.7);c.lineWidth=1;c.beginPath();c.arc(cx,cy,Rp*1.1,-Math.max(ap,sp),-Math.min(ap,sp));c.stroke();
+      const pm2=(ap+sp)/2;c.fillStyle=K.muted;c.font=`12px ${K.ui}`;c.textAlign='center';c.textBaseline='middle';c.fillText('Nachlauf',X(1.17,pm2),Y(1.17,pm2));}
+  }
+  // Punkte A und B
+  c.font=`600 16px ${K.ui}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=K.ink;
+  for(const [p,l] of [[M.phiA,'A'],[M.phiB,'B']]){c.fillStyle=K.ink;c.beginPath();c.arc(X(1,p),Y(1,p),3,0,2*Math.PI);c.fill();
+    c.fillStyle=K.ink;const lr=(show.aim?1.12:1.08);c.fillText(l,X(lr,p)+(l==='A'?10:-10)*Math.sin(p),Y(lr,p)-6*Math.cos(p));}
+  // Lichtfleck
+  if(sp!==null){const x=X(1,sp),y=Y(1,sp);const g=c.createRadialGradient(x,y,0,x,y,16);g.addColorStop(0,hexA(K.laser,1));g.addColorStop(0.35,hexA(K.laser,0.7));g.addColorStop(1,hexA(K.laser,0));
+    c.fillStyle=g;c.beginPath();c.arc(x,y,16,0,2*Math.PI);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(x,y,2.6,0,2*Math.PI);c.fill();}
+  // Person mit Pointer
+  const ux=Math.cos(ap),uy=-Math.sin(ap);
+  c.strokeStyle=K.person;c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+ux*24,cy+uy*24);c.stroke();c.lineCap='butt';
+  c.fillStyle=K.laser;c.beginPath();c.arc(cx+ux*24,cy+uy*24,3,0,2*Math.PI);c.fill();
+  c.fillStyle=K.person;c.beginPath();c.arc(cx,cy,9,0,2*Math.PI);c.fill();
+  // Maßstab
+  c.fillStyle=K.muted;c.font=`12px ${K.ui}`;c.textAlign='left';c.textBaseline='bottom';
+  c.fillText(`R = ${fLen(M.R)}`,10,H-8);
+  c.textAlign='right';c.fillText(`Fleck: v = ${fBeta(M.beta)} c`,W-10,H-8);
+}
+
+function drawST(){
+  const {c,W,H}=ctxOf($('#st'));const K=colors();
+  const tu=tUnit(Math.max(Math.abs(M.t0),Math.abs(M.t1)));const sMax=M.a*M.R;
+  const lu=sMax>=1e3?[1e3,'km']:[1,'m'];
+  const st=ticks(0,sMax*1.12/lu[0],5);c.font=`11px ${K.mono}`;
+  const lw=Math.max(...st.v.map(v=>c.measureText(tl(v,st.st)).width));
+  const L=Math.ceil(lw)+34,Rm=14,T0=12,B=40,w=W-L-Rm,h=H-T0-B;
+  const tx=v=>L+(v-M.t0)/(M.t1-M.t0)*w,sy=v=>T0+h-(v/(sMax*1.12))*h;
+  // Gitter
+  c.font=`11px ${K.mono}`;c.fillStyle=K.muted;c.strokeStyle=K.grid;c.lineWidth=1;
+  const tt=ticks(M.t0/tu[0],M.t1/tu[0],6);c.textAlign='center';c.textBaseline='top';
+  for(const v of tt.v){const x=tx(v*tu[0]);c.beginPath();c.moveTo(x,T0);c.lineTo(x,T0+h);c.stroke();c.fillText(tl(v,tt.st),x,T0+h+5);}
+  c.textAlign='right';c.textBaseline='middle';
+  for(const v of st.v){const y=sy(v*lu[0]);c.beginPath();c.moveTo(L,y);c.lineTo(L+w,y);c.stroke();c.fillText(tl(v,st.st),L-6,y);}
+  c.strokeStyle=K.line;c.strokeRect(L,T0,w,h);
+  c.font=`12px ${K.ui}`;c.fillStyle=K.muted;c.textAlign='center';c.textBaseline='bottom';c.fillText(`Zeit t (${tu[1]})`,L+w/2,H-2);
+  c.save();c.translate(12,T0+h/2);c.rotate(-Math.PI/2);c.textBaseline='middle';c.fillText(`Bogen ab A (${lu[1]})`,0,0);c.restore();
+  c.save();c.beginPath();c.rect(L,T0,w,h);c.clip();
+  // Linien A und B
+  c.strokeStyle=hexA(K.ink,0.35);c.setLineDash([4,4]);for(const v of [0,sMax]){c.beginPath();c.moveTo(L,sy(v));c.lineTo(L+w,sy(v));c.stroke();}c.setLineDash([]);
+  c.fillStyle=K.ink;c.font=`600 12px ${K.ui}`;c.textAlign='left';c.textBaseline='bottom';c.fillText('B',L+5,sy(sMax)-2);c.textBaseline='top';c.fillText('A',L+5,sy(0)+2);
+  // Referenz: Steigung c ab dem Verlassen von A
+  c.strokeStyle=K.sig;c.lineWidth=1.4;c.setLineDash([6,4]);c.beginPath();c.moveTo(tx(M.tA),sy(0));c.lineTo(tx(M.tA+sMax*1.12/C0),sy(sMax*1.12));c.stroke();c.setLineDash([]);
+  // Zielrichtung
+  const path=(pts,col,lw,dash)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();pts.forEach((p,i)=>{const x=tx(p[0]),y=sy(p[1]);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();c.setLineDash([]);};
+  path([[M.t0,0],[0,0],[M.T,sMax],[M.t1,sMax]],K.aim,1.6,[5,4]);
+  // Fleck
+  const f0=M.pre?M.t0:M.tA;path([[f0,0],[M.tA,0],[M.tB,sMax],[M.t1,sMax]].filter(p=>p[0]>=f0),K.laser,2.6);
+  // Signal von A bei B
+  c.fillStyle=K.sig;c.strokeStyle=K.stage;c.lineWidth=1.5;const xs=tx(M.tSig),ys=sy(sMax);
+  c.beginPath();c.moveTo(xs,ys-6);c.lineTo(xs+6,ys);c.lineTo(xs,ys+6);c.lineTo(xs-6,ys);c.closePath();c.fill();c.stroke();
+  // Cursor
+  c.strokeStyle=hexA(K.ink,0.6);c.lineWidth=1;c.beginPath();c.moveTo(tx(t),T0);c.lineTo(tx(t),T0+h);c.stroke();
+  const sp=spotPhi(M,t);if(sp!==null){c.fillStyle=K.laser;c.beginPath();c.arc(tx(t),sy((sp-M.phiA)*M.R),4.5,0,2*Math.PI);c.fill();}
+  if(show.aim){c.fillStyle=K.aim;c.beginPath();c.arc(tx(t),sy(theta(M,t)*M.R),3.5,0,2*Math.PI);c.fill();}
+  c.restore();
+  const sep=Math.abs(tx(M.tau)-tx(0));
+  $('#stNote').innerHTML=`<span class="cl">Fleck</span> und gestrichelt die Zielrichtung: gleicher Verlauf, um <i class="m">R</i>/<i class="m">c</i> = ${fTime(M.tau)} verschoben.`
+    +(sep<3?' Bei diesen Werten ist die Verschiebung zu klein, um sie zu sehen.':'')
+    +` <span class="cs">Blau gestrichelt</span>: Steigung <i class="m">c</i>; ◆ Ankunft des Lichtsignals von A bei B.`;
+}
+function drawStatus(){
+  $('#tm').textContent=`t = ${fTime(t,4)}`;$('#ph').innerHTML=phaseText(M,t);
+  if(!dragging)scrub.value=Math.round((t-M.t0)/(M.t1-M.t0)*1000);
+}
+function drawAll(){drawTop();drawST();drawStatus();drawObs();}
+
+/* ----- Bewegter Beobachter ----- */
+function drawObs(){drawMink();drawObsT();obsNote();}
+function lenUnit(m){return m>=1e3?[1e3,'km']:[1,'m'];}
+function axes(c,K,L,T0,w,h,xr,yr,xu,yu,xlab,ylab,W,H){
+  c.font=`11px ${K.mono}`;c.fillStyle=K.muted;c.strokeStyle=K.grid;c.lineWidth=1;
+  const tx=ticks(xr[0]/xu,xr[1]/xu,5),ty=ticks(yr[0]/yu,yr[1]/yu,5);
+  const X=v=>L+(v-xr[0])/(xr[1]-xr[0])*w,Y=v=>T0+h-(v-yr[0])/(yr[1]-yr[0])*h;
+  c.textAlign='center';c.textBaseline='top';for(const v of tx.v){const x=X(v*xu);c.beginPath();c.moveTo(x,T0);c.lineTo(x,T0+h);c.stroke();c.fillText(tl(v,tx.st),x,T0+h+5);}
+  c.textAlign='right';c.textBaseline='middle';for(const v of ty.v){const y=Y(v*yu);c.beginPath();c.moveTo(L,y);c.lineTo(L+w,y);c.stroke();c.fillText(tl(v,ty.st),L-6,y);}
+  c.strokeStyle=K.line;c.strokeRect(L,T0,w,h);
+  c.font=`12px ${K.ui}`;c.fillStyle=K.muted;c.textAlign='center';c.textBaseline='bottom';c.fillText(xlab,L+w/2,H-2);
+  c.save();c.translate(12,T0+h/2);c.rotate(-Math.PI/2);c.textBaseline='middle';c.fillText(ylab,0,0);c.restore();
+  return {X,Y};
+}
+function yLabelWidth(c,K,yr,yu){const ty=ticks(yr[0]/yu,yr[1]/yu,5);c.font=`11px ${K.mono}`;return Math.max(...ty.v.map(v=>c.measureText(tl(v,ty.st)).width));}
+function diamond(c,x,y,col,bg){c.fillStyle=col;c.strokeStyle=bg;c.lineWidth=1.5;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+6,y);c.lineTo(x,y+6);c.lineTo(x-6,y);c.closePath();c.fill();c.stroke();}
+function dot(c,x,y,col,bg,r=5){c.fillStyle=col;c.strokeStyle=bg;c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();c.stroke();}
+function drawMink(){
+  const {c,W,H}=ctxOf($('#mk'));const K=colors();const u=P.u;
+  const ev=spotEvents(M),ch=M.chord,cB=C0*M.T;
+  const xs=ev.map(e=>e.x),xr=[Math.min(-0.2*ch,...xs),Math.max(1.2*ch,...xs)];
+  const ymax=1.15*Math.max(cB,ch),yr=[-0.25*ymax,ymax];
+  const xu=lenUnit(ch),yu=lenUnit(ymax);
+  const L=Math.ceil(yLabelWidth(c,K,yr,yu[0]))+34,Rm=12,T0=10,B=40,w=W-L-Rm,h=H-T0-B;
+  const {X,Y}=axes(c,K,L,T0,w,h,xr,yr,xu[0],yu[0],`Ort x entlang der Sehne, ab A (${xu[1]})`,`c·(t − t_A) (${yu[1]})`,W,H);
+  c.save();c.beginPath();c.rect(L,T0,w,h);c.clip();
+  // Zukunftslichtkegel von A
+  const big=10*Math.max(xr[1]-xr[0],yr[1]-yr[0]);
+  c.fillStyle=hexA(K.sig,0.10);c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(big),Y(big));c.lineTo(X(-big),Y(big));c.closePath();c.fill();
+  c.strokeStyle=K.sig;c.lineWidth=1.3;c.setLineDash([6,4]);c.beginPath();c.moveTo(X(-big),Y(big));c.lineTo(X(0),Y(0));c.lineTo(X(big),Y(big));c.stroke();c.setLineDash([]);
+  // gleichzeitig im Ruhesystem der Person
+  c.strokeStyle=hexA(K.ink,0.45);c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(X(xr[0]),Y(0));c.lineTo(X(xr[1]),Y(0));c.stroke();c.setLineDash([]);
+  // Beobachter: Zeitachse x = u·ct (gestrichelt) und Gleichzeitigkeitslinie ct = u·x durch das Ereignis A
+  c.strokeStyle=hexA(K.accent,0.6);c.lineWidth=1.4;c.setLineDash([8,4]);c.beginPath();c.moveTo(X(-u*big),Y(-big));c.lineTo(X(u*big),Y(big));c.stroke();c.setLineDash([]);
+  c.strokeStyle=K.accent;c.lineWidth=2;c.beginPath();c.moveTo(X(-big),Y(-u*big));c.lineTo(X(big),Y(u*big));c.stroke();
+  // aktuelle Zeit der Animation
+  const yc=C0*(t-M.tA);c.strokeStyle=hexA(K.ink,0.25);c.lineWidth=1;c.beginPath();c.moveTo(L,Y(yc));c.lineTo(L+w,Y(yc));c.stroke();
+  // Weltlinie des Flecks (Ort auf die Sehnenrichtung projiziert)
+  c.strokeStyle=K.laser;c.lineWidth=2.6;c.beginPath();ev.forEach((e,i)=>{const x=X(e.x),y=Y(C0*e.dt);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+  dot(c,X(0),Y(0),K.laser,K.stage);dot(c,X(ch),Y(cB),K.laser,K.stage);diamond(c,X(ch),Y(ch),K.sig,K.stage);
+  c.restore();
+  c.font=`12px ${K.ui}`;c.fillStyle=K.ink;c.textBaseline='middle';
+  const lab=(txt,x,y,al)=>{if(x<L||x>L+w||y<T0||y>T0+h)return;c.textAlign=al;c.fillText(txt,x,y);};
+  lab('A verlassen',X(0)-8,Y(0)+12,'right');
+  lab('B erreicht',X(ch)+(X(ch)+80>L+w?-10:10),Y(cB)+(Math.abs(Y(cB)-Y(ch))<16?14:0),X(ch)+80>L+w?'right':'left');
+  lab('Signal bei B',X(ch)-10,Y(ch)-(Math.abs(Y(cB)-Y(ch))<16?6:0),'right');
+  c.fillStyle=K.sig;c.textAlign='center';c.textBaseline='top';const ky=T0+6,kx=X(0);if(kx>L+40&&kx<L+w-40)c.fillText('Lichtkegel von A',kx,ky);
+}
+function drawObsT(){
+  const {c,W,H}=ctxOf($('#ob'));const K=colors();const u=P.u;
+  const ev=spotEvents(M).map(e=>({s:e.s,tp:boostDt(e.dt,e.x,u)}));
+  const tS=boostDt(M.chord/C0,M.chord,u),tB=ev[ev.length-1].tp;
+  const all=ev.map(e=>e.tp).concat([tS,0]);let lo=Math.min(...all),hi=Math.max(...all);const pad=0.12*(hi-lo||1);lo-=pad;hi+=pad;
+  const tu=tUnit(Math.max(Math.abs(lo),Math.abs(hi)));const sMax=M.a*M.R,lu=lenUnit(sMax),yr=[-0.06*sMax,1.12*sMax];
+  const L=Math.ceil(yLabelWidth(c,K,yr,lu[0]))+34,Rm=12,T0=10,B=40,w=W-L-Rm,h=H-T0-B;
+  const {X,Y}=axes(c,K,L,T0,w,h,[lo,hi],yr,tu[0],lu[0],`Zeit des Beobachters t′ − t′_A (${tu[1]})`,`Bogen ab A (${lu[1]})`,W,H);
+  c.save();c.beginPath();c.rect(L,T0,w,h);c.clip();
+  if(tB<0){c.fillStyle=hexA(K.laser,0.07);c.fillRect(X(lo),T0,X(0)-X(lo),h);}
+  c.strokeStyle=hexA(K.ink,0.35);c.lineWidth=1;c.setLineDash([4,4]);for(const v of [0,sMax]){c.beginPath();c.moveTo(L,Y(v));c.lineTo(L+w,Y(v));c.stroke();}
+  c.beginPath();c.moveTo(X(0),T0);c.lineTo(X(0),T0+h);c.stroke();c.setLineDash([]);
+  c.strokeStyle=K.laser;c.lineWidth=2.6;c.beginPath();ev.forEach((e,i)=>{const x=X(e.tp),y=Y(e.s);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+  dot(c,X(0),Y(0),K.laser,K.stage);dot(c,X(tB),Y(sMax),K.laser,K.stage);diamond(c,X(tS),Y(sMax),K.sig,K.stage);
+  c.restore();
+  c.fillStyle=K.ink;c.font=`600 12px ${K.ui}`;c.textAlign='left';c.textBaseline='bottom';c.fillText('B',L+5,Y(sMax)-2);c.textBaseline='top';c.fillText('A',L+5,Y(0)+2);
+  if(tB<0){c.fillStyle=K.laser;c.font=`12px ${K.ui}`;c.textAlign='left';c.textBaseline='bottom';const mx=(X(lo)+X(0))/2;if(X(0)-X(lo)>150){c.textAlign='center';c.textBaseline='top';c.fillText('vor dem Verlassen von A',mx,T0+5);}}
+}
+function obsNote(){
+  const u=P.u,uc=uCrit(M),ev=spotEvents(M).map(e=>boostDt(e.dt,e.x,u)),tB=ev[ev.length-1],tS=boostDt(M.chord/C0,M.chord,u);
+  let im=0;for(let i=1;i<ev.length;i++)if(ev[i]<ev[im])im=i;
+  const us=NF(2).format(u).replace('-','−');
+  let txt=`Für den Beobachter (<i class="m">u</i> = ${us} <i class="m">c</i>) erreicht der Fleck B <b>${fTime(Math.abs(tB))} ${tB<0?'vor':'nach'}</b> dem Verlassen von A. `;
+  if(tB<0)txt+=im===ev.length-1?'Für ihn wandert der Fleck <b>von B nach A</b>. ':'Für ihn taucht der Fleck zuerst <b>zwischen A und B</b> auf und läuft von dort in beide Richtungen. ';
+  txt+=`Das <span class="cs">Lichtsignal von A</span> kommt auch für ihn erst ${fTime(tS)} nach dem Aussenden bei B an. `;
+  txt+=uc<1?`Die Reihenfolge von „A verlassen“ und „B erreicht“ kehrt sich um ab <i class="m">u</i> &gt; <i class="m">u</i><sub>c</sub> = ${num(uc,3)} <i class="m">c</i>: Die Ereignisse sind raumartig getrennt.`
+           :`Hier ist der Fleck langsamer als ein Lichtsignal von A. Die Ereignisse sind zeitartig getrennt, und für jeden Beobachter mit <i class="m">u</i> &lt; <i class="m">c</i> verlässt der Fleck A zuerst (eine Umkehr bräuchte <i class="m">u</i> = ${num(uc,3)} <i class="m">c</i> &gt; <i class="m">c</i>).`;
+  $('#obNote').innerHTML=txt;
+}
+
+function buildLegend(){
+  const ln=(col,dash,w=2.5)=>`<svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/></svg>`;
+  const items=[[ln('var(--c-laser)'),'Laserlicht unterwegs'],[`<svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--c-laser)" opacity=".8"/></svg>`,'Lichtfleck']];
+  if(show.aim)items.push([`<svg width="14" height="14"><path d="M7 2 L12 12 L2 12 Z" fill="none" stroke="var(--c-aim)" stroke-width="1.5"/></svg>`,'Zielrichtung des Pointers']);
+  if(show.sig)items.push([ln('var(--c-sig)','5 3',1.6),'Lichtsignal von A']);
+  $('#legend').innerHTML=items.map(i=>`<span>${i[0]}${i[1]}</span>`).join('');
+}
+
+/* ----- Animation ----- */
+let last=null;
+function frame(ts){
+  if(last===null)last=ts;const dt=Math.min(0.1,(ts-last)/1000);last=ts;
+  if(running){const span=M.t1-M.t0;t+=dt*span/(12/tempo);
+    if(t>=M.t1){t=M.t1;hold+=dt;if(hold>1.5){t=M.t0;hold=0;}}
+    drawAll();}
+  requestAnimationFrame(frame);
+}
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);drawAll();}
+new ResizeObserver(resize).observe($('.topwrap'));document.querySelectorAll('.chartwrap').forEach(el=>new ResizeObserver(resize).observe(el));
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+initPresets();setTempo(1);sync();buildLegend();restart();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
