@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive visualisation: satellite orbits in a gravitational field as conic sections – with a draggable launch arrow, effective potential, energy conservation, the law of areas and Kepler's three laws, illustrated by examples from the ISS to Halley's Comet.">
+<title>The Kepler problem – Tutorials – Ref4EP</title>
+<link rel="alternate" hreflang="de" href="https://www.ref4ep.de/tutorials/kepler-problem/">
+<link rel="alternate" hreflang="en" href="https://www.ref4ep.de/en/tutorials/kepler-problem/">
+<style>
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+:root{
+  /* Layout: parameters on the left, orbit + diagrams in the middle, physics and exercises on the right */
+  --bg:#e9edf1; --panel:#fbfcfd; --ink:#14202b; --muted:#566573; --line:#d2dae1; --stage:#ffffff; --grid:#e8edf1;
+  --accent:#0b6767; --accent-soft:#d9eeec; --on-accent:#ffffff;
+  --c-orbit:#1f5fc2; --c-v:#c2571a; --c-acc:#7b3aa6; --c-kin:#c2571a; --c-pot:#1f5fc2; --c-cent:#7b3aa6; --c-cmp:#2c8540;
+  --c-sec0:#1f5fc2; --c-sec1:#c2571a; --c-crash:#c23a2b; --c-pt:#b4480f;
+  --c-earth:#2f6fb5; --c-moon:#8d969e; --c-mars:#c1502e; --c-sun:#e8962a;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-math:"Source Serif 4",Cambria,"Times New Roman",serif;
+  --r:7px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b;
+    --accent:#47b6ae; --accent-soft:#15302e; --on-accent:#06110f;
+    --c-orbit:#62a1ff; --c-v:#ffa36e; --c-acc:#c48cf0; --c-kin:#ffa36e; --c-pot:#62a1ff; --c-cent:#c48cf0; --c-cmp:#5cc46a;
+    --c-sec0:#62a1ff; --c-sec1:#ffa36e; --c-crash:#ff715f; --c-pt:#ffa36e;
+    --c-earth:#4f8fd8; --c-moon:#b4bcc3; --c-mars:#e0704a; --c-sun:#ffc048; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1115; --panel:#121a20; --ink:#e1e8ed; --muted:#8d9eab; --line:#25323c; --stage:#0a0f13; --grid:#18222b;
+  --accent:#47b6ae; --accent-soft:#15302e; --on-accent:#06110f;
+  --c-orbit:#62a1ff; --c-v:#ffa36e; --c-acc:#c48cf0; --c-kin:#ffa36e; --c-pot:#62a1ff; --c-cent:#c48cf0; --c-cmp:#5cc46a;
+  --c-sec0:#62a1ff; --c-sec1:#ffa36e; --c-crash:#ff715f; --c-pt:#ffa36e;
+  --c-earth:#4f8fd8; --c-moon:#b4bcc3; --c-mars:#e0704a; --c-sun:#ffc048; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+.wrap{max-width:1720px;margin:0 auto}
+.r4bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;font-size:12.5px;color:var(--muted)}
+.r4bar a{color:var(--accent);text-decoration:none}.r4bar a:hover{text-decoration:underline}
+.r4bar .lang{margin-left:auto}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding-block:16px 12px}
+header.top h1{font-family:var(--f-head);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0}
+header.top .sub{color:var(--muted);margin:0}
+header.top .units{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.app{display:grid;gap:14px;grid-template-columns:286px minmax(0,1fr) 350px;grid-template-areas:"params stage info";align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.params{grid-area:params;padding:12px 14px 14px}
+.stage{grid-area:stage;min-width:0;display:flex;flex-direction:column;gap:10px}
+.info{grid-area:info;padding:16px 18px;min-width:0}
+h2.lab{font-family:var(--f-head);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 8px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.seg button{all:unset;text-align:center;padding:6px 2px;cursor:pointer;font-size:12.5px;font-weight:500;line-height:1.2}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ctl{display:flex;flex-direction:column;gap:2px;margin-bottom:11px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl label{font-weight:500}
+.ctl label i,.m i,dl.kz dt i,.hint i{font-family:var(--f-math);font-style:italic;font-size:1.08em}
+.ctl output{white-space:nowrap;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--accent);min-width:44px;text-align:center}
+.ctl .hint{font-size:11.5px;color:var(--muted);line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.ctl .val{display:flex;align-items:center;gap:4px}
+.stp{all:unset;box-sizing:border-box;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:5px;cursor:pointer;font-family:var(--f-mono);font-size:14px;line-height:1;color:var(--ink);user-select:none;touch-action:manipulation}
+.stp:hover{border-color:var(--accent);color:var(--accent)}
+.stp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chkrow{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin-bottom:8px;cursor:pointer}
+.chkrow input{accent-color:var(--accent);margin-top:3px}
+.chkrow small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
+.ctl-tip{font-size:11.5px;color:var(--muted);margin:2px 0 10px;line-height:1.4}
+.ctl-tip kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--panel)}
+.sep{border:0;border-top:1px solid var(--line);margin:14px 0 12px}
+.btn{font:inherit;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select.sel{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;margin-bottom:10px}
+dl.kz{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0;font-size:13px}
+dl.kz dt{color:var(--muted)}
+dl.kz dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+dl.kz dd.hi{font-weight:600;color:var(--accent)}
+dl.kz .gh{grid-column:1/-1;font-family:var(--f-head);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+dl.kz .gh:first-child{margin-top:0;padding-top:0;border-top:0}
+.plotbox{border:1px solid var(--line);border-radius:var(--r);background:var(--stage);padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.status{font-size:13px;color:var(--muted);min-height:2.9em}
+.status b{color:var(--ink);font-weight:600}
+.mapwrap{position:relative;height:clamp(380px,56vh,620px)}
+canvas.full{position:absolute;inset:0;width:100%;height:100%}
+#orb{touch-action:none}
+#orb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.bar .btns{display:flex;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{flex:none}
+.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.boxp{padding:10px 12px;min-width:0}
+.cwrap{position:relative;height:250px}
+.note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.note b{color:var(--ink);font-weight:600}
+.info h3{font-family:var(--f-head);font-weight:600;font-size:22px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.info p{margin:0 0 10px;max-width:65ch}
+.info b{font-weight:600}
+.info a{color:var(--accent)}
+.formula{font-family:var(--f-math);font-size:17px;line-height:1.55;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 2px;margin:4px 0 12px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.formula i{font-style:italic}
+.formula small{font-family:var(--f-ui);font-size:12px;color:var(--muted);white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.15;margin:0 2px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.info h4{font-family:var(--f-head);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 6px}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tasks li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.tasks li:first-child{border-top:0}
+.tasks li p{margin:0}
+.tasks .btn{font-size:12px;padding:3px 8px;white-space:nowrap}
+.m{font-family:var(--f-math)}
+.foot{font-size:12px;color:var(--muted);margin-top:14px;max-width:110ch}
+@media (max-width:1500px){.trio{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trio>:first-child{grid-column:1/-1}}
+@media (max-width:1280px){
+  .app{grid-template-columns:286px minmax(0,1fr);grid-template-areas:"params stage" "info info"}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "params" "info"}
+  .trio{grid-template-columns:minmax(0,1fr)}
+  .trio>:first-child{grid-column:auto}
+  header.top .units{margin-left:0}
+  .mapwrap{height:clamp(320px,62vh,520px)}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="r4bar" aria-label="Ref4EP"><a href="/en/">Ref4EP</a><span aria-hidden="true">/</span><a href="/en/tutorials/">Tutorials</a><span aria-hidden="true">/</span><span>The Kepler problem</span><a class="lang" href="/tutorials/kepler-problem/" hreflang="de" lang="de" title="Deutsch">DE</a></nav>
+<header class="top">
+  <h1>Kepler lab</h1>
+  <p class="sub">Satellite orbits in a gravitational field: conic sections, energy, angular momentum and Kepler's three laws</p>
+  <span class="units">Two-body problem · m ≪ M · energies per kg</span>
+</header>
+
+<div class="app">
+  <section class="panel params" aria-label="Parameters">
+    <h2 class="lab">Example</h2>
+    <select class="sel" id="example" aria-label="Choose an example"></select>
+    <h2 class="lab">Central body</h2>
+    <div class="seg" style="--n:4" id="segBody" role="group" aria-label="Central body">
+      <button type="button" data-b="erde">Earth</button><button type="button" data-b="mond">Moon</button><button type="button" data-b="mars">Mars</button><button type="button" data-b="sonne">Sun</button>
+    </div>
+    <h2 class="lab">Launch</h2>
+    <div id="ctl-r"></div>
+    <div id="ctl-v"></div>
+    <div id="ctl-g"></div>
+    <p class="ctl-tip">Drag the arrow <b>v₀</b> in the orbit view by its tip. Click the orbit view, then <kbd>←</kbd> <kbd>→</kbd> speed, <kbd>↑</kbd> <kbd>↓</kbd> flight path angle, <kbd>Space</kbd> pause.</p>
+    <h2 class="lab">Display</h2>
+    <label class="chkrow"><input type="checkbox" id="o-geo" checked><span>Orbit geometry<small>Periapsis and apoapsis, semi-major axis <i class="m">a</i>, second focus, asymptotes for hyperbolas</small></span></label>
+    <label class="chkrow"><input type="checkbox" id="o-area"><span>Law of areas<small>Areas swept out by the radius vector in equal times</small></span></label>
+    <label class="chkrow"><input type="checkbox" id="o-cmp"><span>Reference orbits<small>Circular orbit (<i class="m">v</i><sub>c</sub>) and escape parabola (<i class="m">v</i><sub>esc</sub>) through the launch point</small></span></label>
+    <label class="chkrow"><input type="checkbox" id="o-acc"><span>Acceleration<small>Gravitational acceleration <i class="m">g</i> = <i class="m">GM</i>/<i class="m">r</i>² at the satellite</small></span></label>
+    <h2 class="lab">Animation</h2>
+    <div id="ctl-f"></div>
+    <label class="chkrow"><input type="checkbox" id="o-auto" checked><span>Automatic time-lapse<small>one revolution takes about 10 s</small></span></label>
+    <button class="btn" type="button" id="defaults">Defaults</button>
+    <hr class="sep">
+    <h2 class="lab">Key figures</h2>
+    <dl class="kz" id="kz"></dl>
+  </section>
+
+  <main class="stage">
+    <div class="plotbox">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="mapwrap"><canvas class="full" id="orb" tabindex="0" aria-label="Orbit view: central body, orbit as a conic section, satellite with velocity arrow. Drag the launch arrow or change it with the arrow keys."></canvas></div>
+      <div class="bar">
+        <div class="btns"><button class="btn" type="button" id="play">Pause</button><button class="btn" type="button" id="restart">Restart</button></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="trio">
+      <div class="panel boxp">
+        <h2 class="lab">Effective potential</h2>
+        <div class="cwrap"><canvas class="full" id="ueff" aria-label="Effective potential as a function of distance with energy line and turning points"></canvas></div>
+        <div class="note" id="ueffNote"></div>
+      </div>
+      <div class="panel boxp">
+        <h2 class="lab">Energy versus time</h2>
+        <div class="cwrap"><canvas class="full" id="ener" aria-label="Kinetic, potential and total energy per kilogram versus time"></canvas></div>
+        <div class="note" id="enerNote"></div>
+      </div>
+      <div class="panel boxp">
+        <h2 class="lab">Kepler's third law</h2>
+        <div class="cwrap"><canvas class="full" id="k3" aria-label="Log-log plot of orbital period versus semi-major axis with example bodies"></canvas></div>
+        <div class="note" id="k3Note"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel info" id="info">
+    <h3>Orbits in a gravitational field</h3>
+    <p>A satellite of mass <i class="m">m</i> ≪ <i class="m">M</i> moves in the field of the central body. Gravity is a <b>conservative central force</b>:</p>
+    <div class="formula">
+      <div><i>F</i>⃗ = −<span class="frac"><span><i>GMm</i></span><span><i>r</i><sup>2</sup></span></span> <i>r̂</i> &nbsp;&nbsp; <i>E</i><sub>pot</sub> = −<span class="frac"><span><i>GMm</i></span><span><i>r</i></span></span></div>
+    </div>
+    <p>Two conservation laws follow. Because the force is conservative, <b>energy</b> is conserved. Because it points towards the centre, it exerts no torque: <b>angular momentum</b> is conserved, the orbit lies in a plane, and the radius vector sweeps out equal areas in equal times (Kepler's 2nd law). Per kilogram and with <i class="m">μ</i> = <i class="m">GM</i>:</p>
+    <div class="formula">
+      <div><i>ε</i> = <span class="frac"><span><i>v</i><sup>2</sup></span><span>2</span></span> − <span class="frac"><span><i>μ</i></span><span><i>r</i></span></span> = const &nbsp;&nbsp; <small>specific energy</small></div>
+      <div><i>h</i> = <i>r v</i> cos <i>γ</i> = 2 <span class="frac"><span>d<i>A</i></span><span>d<i>t</i></span></span> = const &nbsp;&nbsp; <small>specific angular momentum</small></div>
+    </div>
+    <p><b>Orbit shape (Kepler's 1st law).</b> The orbit is a conic section with the central body at one focus. Its eccentricity depends only on <i class="m">ε</i> and <i class="m">h</i>:</p>
+    <div class="formula">
+      <div><i>r</i>(<i>φ</i>) = <span class="frac"><span><i>p</i></span><span>1 + <i>e</i> cos(<i>φ</i> − <i>ω</i>)</span></span>, &nbsp; <i>p</i> = <span class="frac"><span><i>h</i><sup>2</sup></span><span><i>μ</i></span></span>, &nbsp; <i>e</i> = <span style="white-space:nowrap">√(1 + 2<i>εh</i><sup>2</sup>/<i>μ</i><sup>2</sup>)</span></div>
+      <div><small style="white-space:normal"><i>ε</i> &lt; 0: ellipse (circle for <i>e</i> = 0) · <i>ε</i> = 0: parabola · <i>ε</i> &gt; 0: hyperbola</small></div>
+    </div>
+    <p><b>Vis-viva equation.</b> For ellipses, <i class="m">ε</i> = −<i class="m">μ</i>/(2<i class="m">a</i>). The energy therefore depends only on the semi-major axis, not on the shape:</p>
+    <div class="formula">
+      <div><i>v</i><sup>2</sup> = <i>μ</i> <span style="white-space:nowrap">(<span class="frac"><span>2</span><span><i>r</i></span></span> − <span class="frac"><span>1</span><span><i>a</i></span></span>)</span></div>
+      <div><i>v</i><sub>c</sub> = <span style="white-space:nowrap">√(<i>μ</i>/<i>r</i>)</span> &nbsp; <small>circular orbit</small> &nbsp;&nbsp; <i>v</i><sub>esc</sub> = <span style="white-space:nowrap">√(2<i>μ</i>/<i>r</i>) = √2 <i>v</i><sub>c</sub></span> &nbsp; <small>escape</small></div>
+      <div><i>T</i> = 2π <span style="white-space:nowrap">√(<i>a</i><sup>3</sup>/<i>μ</i>)</span> &nbsp;&nbsp; <small>Kepler's 3rd law</small></div>
+    </div>
+    <p><b>Effective potential.</b> Splitting <i class="m">v</i><sup>2</sup> = <i class="m">ṙ</i><sup>2</sup> + (<i class="m">h</i>/<i class="m">r</i>)<sup>2</sup> turns the radial motion into a one-dimensional problem:</p>
+    <div class="formula">
+      <div><i>ε</i> = <span class="frac"><span><i>ṙ</i><sup>2</sup></span><span>2</span></span> + <i>U</i><sub>eff</sub>(<i>r</i>), &nbsp; <i>U</i><sub>eff</sub> = −<span class="frac"><span><i>μ</i></span><span><i>r</i></span></span> + <span class="frac"><span><i>h</i><sup>2</sup></span><span>2<i>r</i><sup>2</sup></span></span></div>
+    </div>
+    <p>The angular momentum acts like a repulsive <b>centrifugal barrier</b>. The satellite can only be where <i class="m">ε</i> ≥ <i class="m">U</i><sub>eff</sub>; at the turning points (periapsis and apoapsis) <i class="m">ṙ</i> = 0.</p>
+    <p><b>Two-body problem.</b> If the satellite's mass is not negligible, both bodies orbit their common centre of mass. The same calculation holds for the separation vector with <i class="m">μ</i> = <i class="m">G</i>(<i class="m">M</i> + <i class="m">m</i>); more on this in the tutorial <a href="/en/tutorials/zweikoerperproblem/">two-body problem</a>.</p>
+    <h4>Exercises</h4>
+    <ol class="tasks" id="tasks"></ol>
+  </aside>
+</div>
+<p class="foot">Model: two-body problem with <i class="m">m</i> ≪ <i class="m">M</i> and a spherically symmetric central body (point mass). Not included: atmosphere, oblateness, rotation of the central body, perturbations by other bodies and relativistic effects. The orbit lies in a plane and is computed analytically as a conic section from the launch position and the magnitude and flight path angle of the launch velocity (eccentricity vector). The position at time <i class="m">t</i> follows from Kepler's equation: ellipse <i class="m">M</i> = <i class="m">E</i> − <i class="m">e</i> sin <i class="m">E</i>, hyperbola <i class="m">M</i> = <i class="m">e</i> sinh <i class="m">F</i> − <i class="m">F</i>, parabola after Barker, solved with Newton's method. If the orbit hits the surface, the animation ends there; the dashed line shows how the orbit would continue around a point mass. Values: <i class="m">GM</i> = 3.986·10<sup>14</sup> m³/s² (Earth), 4.905·10<sup>12</sup> (Moon), 4.283·10<sup>13</sup> (Mars), 1.327·10<sup>20</sup> (Sun); mean radii 6371 km, 1737 km, 3390 km, 696 000 km; 1 AU = 1.496·10<sup>8</sup> km, 1 year = 365.25 d. The example orbits are rounded and start at periapsis. The Moon is computed here with the Earth's <i class="m">GM</i> only; with <i class="m">G</i>(<i class="m">M</i> + <i class="m">m</i>) one would obtain the measured orbital period of 27.3 d. The diagram for Kepler's 3rd law shows measured values.</p>
+</div>
+
+<script>
+/*CORE-START*/
+const AU=1.495978707e11,DAY=86400,YR=365.25*DAY;
+const BODY={
+  erde:{name:'Earth',mu:3.986004418e14,R:6.371e6,rmin:6.471e6,rmax:5e8,peri:'perigee',apo:'apogee',col:'earth',def:'iss',gen:'of the Earth',akk:'the Earth'},
+  mond:{name:'Moon',mu:4.9048695e12,R:1.7374e6,rmin:1.7474e6,rmax:6e7,peri:'perilune',apo:'apolune',col:'moon',def:'apollo',gen:'of the Moon',akk:'the Moon'},
+  mars:{name:'Mars',mu:4.282837e13,R:3.3895e6,rmin:3.4395e6,rmax:1e8,peri:'periareion',apo:'apoareion',col:'mars',def:'phobos',gen:'of Mars',akk:'Mars'},
+  sonne:{name:'Sun',mu:1.32712440018e20,R:6.957e8,rmin:0.05*AU,rmax:40*AU,sun:true,peri:'perihelion',apo:'aphelion',col:'sun',def:'earthorb',gen:'of the Sun',akk:'the Sun'}
+};
+const wrapPi=x=>{x=(x+Math.PI)%(2*Math.PI);if(x<0)x+=2*Math.PI;return x-Math.PI;};
+// Orbital elements from launch position (r0, 0), speed v0 and flight path angle gam (from the local horizontal, counter-clockwise motion)
+function orbit(mu,r0,v0,gam){
+  const vr=v0*Math.sin(gam),vt=v0*Math.cos(gam),h=r0*vt,eps=v0*v0/2-mu/r0;
+  const ex=((v0*v0-mu/r0)*r0-r0*vr*vr)/mu,ey=-r0*vr*vt/mu;      // eccentricity vector
+  const e=Math.hypot(ex,ey),w=e>1e-12?Math.atan2(ey,ex):0,p=h*h/mu;
+  const type=e<1-1e-7?'ell':e>1+1e-7?'hyp':'par';
+  const a=type==='par'?Infinity:-mu/(2*eps);                    // negative for the hyperbola
+  const rp=p/(1+e),ra=type==='ell'?p/(1-e):Infinity;
+  const T=type==='ell'?2*Math.PI*Math.sqrt(a*a*a/mu):Infinity;
+  return {mu,r0,v0,gam,h,eps,e,w,p,a,rp,ra,T,type,nu0:wrapPi(-w)};}
+// time since periapsis passage for true anomaly nu
+function tOfNu(O,nu){const e=O.e,mu=O.mu;
+  if(O.type==='ell'){const E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(nu/2),Math.sqrt(1+e)*Math.cos(nu/2));return (E-e*Math.sin(E))*Math.sqrt(O.a*O.a*O.a/mu);}
+  if(O.type==='hyp'){const F=2*Math.atanh(Math.sqrt((e-1)/(e+1))*Math.tan(nu/2)),A=-O.a;return (e*Math.sinh(F)-F)*Math.sqrt(A*A*A/mu);}
+  const D=Math.tan(nu/2);return 0.5*Math.sqrt(O.p*O.p*O.p/mu)*(D+D*D*D/3);}
+// true anomaly at time t (Kepler's equation, Newton's method)
+function nuOfT(O,t){const e=O.e,mu=O.mu;
+  if(O.type==='ell'){const M=wrapPi(t*Math.sqrt(mu/(O.a*O.a*O.a)));let E=M+0.85*e*Math.sign(Math.sin(M));
+    for(let i=0;i<60;i++){const dE=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=dE;if(Math.abs(dE)<1e-14)break;}
+    return 2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2));}
+  if(O.type==='hyp'){const A=-O.a,M=t*Math.sqrt(mu/(A*A*A));let F=Math.asinh(M/e);
+    for(let i=0;i<100;i++){let dF=(e*Math.sinh(F)-F-M)/(e*Math.cosh(F)-1);if(!isFinite(dF))break;if(Math.abs(dF)>1)dF=Math.sign(dF);F-=dF;if(Math.abs(dF)<1e-14)break;}
+    return 2*Math.atan(Math.sqrt((e+1)/(e-1))*Math.tanh(F/2));}
+  const K=2*t*Math.sqrt(mu/(O.p*O.p*O.p)),s=Math.sqrt(2.25*K*K+1);return 2*Math.atan(Math.cbrt(1.5*K+s)+Math.cbrt(1.5*K-s));}
+// position and velocity at true anomaly nu
+function stateAt(O,nu){const r=O.p/(1+O.e*Math.cos(nu)),th=nu+O.w,k=Math.sqrt(O.mu/O.p);
+  const vr=k*O.e*Math.sin(nu),vt=k*(1+O.e*Math.cos(nu)),c=Math.cos(th),s=Math.sin(th);
+  return {r,th,x:r*c,y:r*s,vx:vr*c-vt*s,vy:vr*s+vt*c,v:Math.hypot(vr,vt),vr,vt};}
+// flight segment: from launch to impact, until leaving the view (open orbits) or one revolution
+function mission(O,R){const t0=tOfNu(O,O.nu0);let crash=false,nuEnd=null,tEnd,nc=null;
+  if(O.rp<R){nc=Math.acos(Math.max(-1,Math.min(1,(O.p/R-1)/O.e)));
+    if(O.type==='ell'){crash=true;nuEnd=-nc;tEnd=tOfNu(O,-nc)+(O.nu0>-nc?O.T:0);}
+    else if(O.nu0<-nc){crash=true;nuEnd=-nc;tEnd=tOfNu(O,-nc);}}
+  let rlim=Infinity,nuLim=Math.PI;
+  if(O.type!=='ell'){rlim=Math.max(4*O.rp,1.6*O.r0);nuLim=Math.acos(Math.max(-1,Math.min(1,(O.p/rlim-1)/O.e)));if(!crash){nuEnd=nuLim;tEnd=tOfNu(O,nuLim);}}
+  else if(!crash)tEnd=t0+O.T;
+  return {t0,tEnd,D:tEnd-t0,crash,nuEnd,nc,rlim,nuLim};}
+/*CORE-END*/
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const NF=(d)=>new Intl.NumberFormat('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=k=>String(k).split('').map(c=>SUP[c]).join('');
+function sci(x,d=1){if(!isFinite(x))return '—';if(x===0)return '0';let e=Math.floor(Math.log10(Math.abs(x))+1e-9);let m=x/Math.pow(10,e);if(Math.abs(+m.toFixed(d))>=10){m/=10;e++;}return (NF(d).format(m)+'·10'+sup(e)).replace('-','−');}
+function num(x,sig=3){if(x===null||x===undefined||!isFinite(x))return '—';return new Intl.NumberFormat('en-GB',{maximumSignificantDigits:sig}).format(x).replace('-','−').replace(/,/g,' ');}
+function grp(x){return Math.round(x).toLocaleString('en-GB').replace(/,/g,' ').replace('-','−');}
+const B=()=>BODY[st.body];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function fLen(m){if(!isFinite(m))return '∞';if(B().sun)return num(m/AU,4)+' AU';const km=m/1000;return (Math.abs(km)>=1000?grp(km):num(km,3))+' km';}
+function fTime(s){if(!isFinite(s))return '∞';const a=Math.abs(s);
+  if(a<120)return num(s,3)+' s';if(a<7200)return num(s/60,3)+' min';if(a<72*3600)return num(s/3600,3)+' h';
+  if(a<(B().sun?0.75*YR:400*DAY))return num(s/DAY,3)+' d';const y=num(s/YR,3);return y+(y==='1'?' year':' years');}
+const fV=v=>num(v/1000,4)+' km/s';
+const fE=e=>num(e/1e6,4)+' MJ/kg';
+const fH=h=>{const k=h/1e6;return (k<1e5?grp(k):sci(k,2))+' km²/s';};
+const deg=Math.PI/180;
+
+/* ----- Examples (each starting at periapsis) ----- */
+const KM=1e3;
+const EX=[
+  {id:'iss',b:'erde',name:'ISS (420 km, circular orbit)',r:6371e3+420e3,q:1,g:0},
+  {id:'gps',b:'erde',name:'GPS satellite (circular orbit, 12 h)',r:26560e3,q:1,g:0},
+  {id:'geo',b:'erde',name:'Geostationary orbit',r:42164e3,q:1,g:0},
+  {id:'gto',b:'erde',name:'Geostationary transfer orbit (GTO)',r:6621e3,q:Math.sqrt(2*42164/(6621+42164)),g:0},
+  {id:'molniya',b:'erde',name:'Molniya orbit (e = 0.74)',r:6904e3,q:Math.sqrt(1.74),g:0},
+  {id:'moon',b:'erde',name:'Moon (perigee 363 300 km)',r:363300e3,q:Math.sqrt(1.0549),g:0},
+  {id:'escape',b:'erde',name:'Escape orbit (hyperbola, 1.5 v_c)',r:6671e3,q:1.5,g:0},
+  {id:'cannon',b:'erde',name:'Newton\'s cannonball (2000 km tall tower)',r:8371e3,q:0.8,g:0},
+  {id:'apollo',b:'mond',name:'Apollo lunar orbit (110 km)',r:1737.4e3+110e3,q:1,g:0},
+  {id:'descent',b:'mond',name:'Descent orbit 110 × 15 km',r:1737.4e3+110e3,q:Math.sqrt(2*(1737.4+15)/(2*1737.4+125)),g:0,apo:true},
+  {id:'phobos',b:'mars',name:'Phobos',r:9234e3,q:Math.sqrt(1.0151),g:0},
+  {id:'areo',b:'mars',name:'Areostationary orbit',r:20428e3,q:1,g:0},
+  {id:'earthorb',b:'sonne',name:'Earth around the Sun',r:0.98329*AU,q:Math.sqrt(1.0167),g:0},
+  {id:'marsorb',b:'sonne',name:'Mars around the Sun',r:1.3814*AU,q:Math.sqrt(1.0934),g:0},
+  {id:'jupiter',b:'sonne',name:'Jupiter',r:4.9516*AU,q:Math.sqrt(1.0484),g:0},
+  {id:'hohmann',b:'sonne',name:'Hohmann transfer Earth → Mars',r:1*AU,q:Math.sqrt(2*1.5237/2.5237),g:0},
+  {id:'halley',b:'sonne',name:'Halley\'s Comet (e = 0.967)',r:0.586*AU,q:Math.sqrt(1.967),g:0},
+  {id:'oumuamua',b:'sonne',name:'ʻOumuamua (interstellar, hyperbola)',r:0.2559*AU,q:Math.sqrt(2.2011),g:0}
+];
+const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
+const DEF={body:'erde',lgr:Math.log10(EXM.iss.r),q:1,g:0,lgf:3,auto:true,geo:true,area:false,cmp:false,acc:false,sel:'iss'};
+let st=Object.assign({},DEF),O=null,MS=null,G=null,dirty=true;
+let tau=0,playing=true,hold=0,VIEW=null,VLOCK=false,dragging=false;
+
+/* ----- Controls ----- */
+const PDEF={
+  lgr:{box:'#ctl-r',min:()=>Math.log10(B().rmin),max:()=>Math.log10(B().rmax),step:0.001,
+    lab:()=>B().sun?'Launch distance <i>r</i><sub>0</sub>':'Launch altitude <i>h</i><sub>0</sub>',
+    fmt:v=>{const r=Math.pow(10,v);return B().sun?num(r/AU,4)+' AU':fLen(r-B().R);},
+    hint:()=>B().sun?`= ${num(Math.pow(10,st.lgr)/1e9,4)} million km · solar radius 696 000 km`:`<i>r</i><sub>0</sub> = ${fLen(Math.pow(10,st.lgr))} from the centre · radius ${B().gen} ${fLen(B().R)}`},
+  q:{box:'#ctl-v',min:()=>0.05,max:()=>1.8,step:0.001,lab:()=>'Speed <i>v</i><sub>0</sub>',
+    fmt:v=>fV(v*vK0()),hint:()=>`= ${num(st.q,4)} <i>v</i><sub>c</sub> · circular <i>v</i><sub>c</sub> = ${fV(vK0())}, escape <i>v</i><sub>esc</sub> = ${fV(Math.SQRT2*vK0())}`},
+  g:{box:'#ctl-g',min:()=>-85,max:()=>85,step:0.5,lab:()=>'Flight path angle <i>γ</i>',fmt:v=>num(v,3)+'°',hint:()=>'Angle between <i>v</i><sub>0</sub> and the local horizontal; positive: climbing'},
+  lgf:{box:'#ctl-f',min:()=>0,max:()=>9,step:0.05,lab:()=>'Time-lapse',fmt:v=>{const f=Math.pow(10,v);return (f<1e5?grp(f):sci(f,1))+'×';},hint:()=>'Simulated time per real second'}
+};
+const vK0=()=>Math.sqrt(B().mu/Math.pow(10,st.lgr));
+function buildControls(){
+  for(const k in PDEF){const d=PDEF[k];const w=document.createElement('div');w.className='ctl';
+    w.innerHTML=`<div class="row"><label for="p-${k}" id="l-${k}"></label><span class="val"><button type="button" class="stp" data-d="-1" aria-label="decrease">−</button><output id="o-${k}"></output><button type="button" class="stp" data-d="1" aria-label="increase">+</button></span></div>
+      <input type="range" id="p-${k}" step="${d.step}"><div class="hint" id="h-${k}"></div>`;
+    $(d.box).appendChild(w);const inp=w.querySelector('input');
+    inp.addEventListener('input',()=>{st[k]=parseFloat(inp.value);if(k==='lgf')st.auto=false;else st.sel=null;sync();});
+    w.querySelectorAll('.stp').forEach(b=>{let t1=null,t2=null;
+      const once=()=>{const v=inp.value;+b.dataset.d>0?inp.stepUp():inp.stepDown();if(inp.value!==v)inp.dispatchEvent(new Event('input'));};
+      const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null;};
+      b.addEventListener('pointerdown',e=>{e.preventDefault();once();t1=setTimeout(()=>{t2=setInterval(once,70);},380);});
+      ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+      b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();once();}});});
+  }
+  const sel=$('#example');let html='<option value="">— custom values —</option>';
+  for(const b in BODY){html+=`<optgroup label="${BODY[b].name}">`+EX.filter(e=>e.b===b).map(e=>`<option value="${e.id}">${e.name}</option>`).join('')+'</optgroup>';}
+  sel.innerHTML=html;
+  sel.addEventListener('change',()=>{if(sel.value)selectEx(sel.value);else{st.sel=null;sync();}});
+  document.querySelectorAll('#segBody button').forEach(b=>b.addEventListener('click',()=>{if(st.body!==b.dataset.b)selectEx(BODY[b.dataset.b].def);}));
+  for(const k of ['geo','area','cmp','acc','auto'])$('#o-'+k).addEventListener('change',e=>{st[k]=e.target.checked;sync(k==='auto');});
+  $('#defaults').addEventListener('click',()=>{st=Object.assign({},DEF);sync();});
+  $('#play').addEventListener('click',()=>{playing=!playing;$('#play').textContent=playing?'Pause':'Resume';});
+  $('#restart').addEventListener('click',()=>{tau=0;hold=0;});
+}
+function selectEx(id,keep){const e=EXM[id];st.body=e.b;st.lgr=Math.log10(e.r);st.q=e.q;st.g=e.g;st.sel=id;if(!keep)st.auto=true;sync();}
+function sync(soft){const b=B();
+  st.lgr=Math.max(Math.log10(b.rmin),Math.min(Math.log10(b.rmax),st.lgr));st.q=Math.max(0.05,Math.min(1.8,st.q));st.g=Math.max(-85,Math.min(85,st.g));st.lgf=Math.max(0,Math.min(9,st.lgf));
+  recompute();
+  if(st.auto){const tgt=(O.type==='ell'&&!MS.crash)?MS.D/10:MS.D/7;st.lgf=Math.max(0,Math.min(9,Math.log10(Math.max(1,tgt))));}
+  for(const k in PDEF){const d=PDEF[k],inp=$('#p-'+k);inp.min=d.min();inp.max=d.max();inp.value=st[k];
+    $('#o-'+k).textContent=d.fmt(st[k]);$('#l-'+k).innerHTML=d.lab();$('#h-'+k).innerHTML=d.hint();}
+  $('#example').value=st.sel||'';
+  for(const k of ['geo','area','cmp','acc','auto'])$('#o-'+k).checked=st[k];
+  document.querySelectorAll('#segBody button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.b===st.body)));
+  if(!soft){tau=0;hold=0;}
+  dirty=true;}
+
+/* ----- Computation: orbit, flight segment, curves ----- */
+function arcPts(n1,n2,N){const pts=[],e=O.e;
+  // sample uniformly in the eccentric (or hyperbolic) anomaly so that the curve stays smooth even for e ≈ 1
+  if(O.type==='ell'){const Eun=nu=>{const k=Math.round(nu/(2*Math.PI)),n=nu-2*Math.PI*k;return 2*Math.atan2(Math.sqrt(1-e)*Math.sin(n/2),Math.sqrt(1+e)*Math.cos(n/2))+2*Math.PI*k;};
+    const E1=Eun(n1),E2=Eun(n2),b=O.a*Math.sqrt(1-e*e),cw=Math.cos(O.w),sw=Math.sin(O.w);
+    for(let i=0;i<=N;i++){const E=E1+(E2-E1)*i/N,x=O.a*(Math.cos(E)-e),y=b*Math.sin(E);pts.push([x*cw-y*sw,x*sw+y*cw]);}return pts;}
+  let u1,u2,P;
+  if(O.type==='hyp'){const A=-O.a,c=Math.sqrt((e-1)/(e+1)),bb=A*Math.sqrt(e*e-1);u1=2*Math.atanh(c*Math.tan(n1/2));u2=2*Math.atanh(c*Math.tan(n2/2));P=F=>[A*(e-Math.cosh(F)),bb*Math.sinh(F)];}
+  else{u1=Math.tan(n1/2);u2=Math.tan(n2/2);P=D=>[O.p/2*(1-D*D),O.p*D];}
+  const cw=Math.cos(O.w),sw=Math.sin(O.w);
+  for(let i=0;i<=N;i++){const [x,y]=P(u1+(u2-u1)*i/N);pts.push([x*cw-y*sw,x*sw+y*cw]);}return pts;}
+function recompute(){const b=B(),r0=Math.pow(10,st.lgr),vk=Math.sqrt(b.mu/r0);
+  O=orbit(b.mu,r0,st.q*vk,st.g*deg);MS=mission(O,b.R);
+  G={vk0:vk,r0};
+  // curve pieces: future (solid) and remainder (dashed)
+  if(O.type==='ell'){let ne=MS.crash?MS.nuEnd:O.nu0+2*Math.PI;while(ne<=O.nu0)ne+=2*Math.PI;G.fly=arcPts(O.nu0,ne,500);G.rest=MS.crash?arcPts(ne,O.nu0+2*Math.PI,400):null;}
+  else{G.fly=arcPts(O.nu0,MS.nuEnd,500);const parts=[];if(O.nu0>-MS.nuLim+1e-6)parts.push(arcPts(-MS.nuLim,O.nu0,300));if(MS.nuEnd<MS.nuLim-1e-6)parts.push(arcPts(MS.nuEnd,MS.nuLim,300));G.restParts=parts;}
+  // law of areas: equal time intervals
+  const K=(O.type==='ell'&&!MS.crash)?12:10;G.sect=[];G.dtSect=MS.D/K;
+  for(let k=0;k<K;k++){let a1=nuOfT(O,MS.t0+MS.D*k/K),a2=nuOfT(O,MS.t0+MS.D*(k+1)/K);if(k===0)a1=O.nu0;if(O.type==='ell'){while(a2<=a1)a2+=2*Math.PI;}G.sect.push(arcPts(a1,a2,48));}
+  // energy versus time
+  const N=300;G.en=[];for(let i=0;i<=N;i++){const t=MS.D*i/N,s=stateAt(O,nuOfT(O,MS.t0+t));G.en.push([t,s.v*s.v/2,-O.mu/s.r]);}
+  // extent of the orbit view
+  const pts=G.fly.concat(G.rest||[],...(G.restParts||[]));let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  const inc=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);};
+  for(const p of pts)inc(p[0],p[1]);inc(b.R,b.R);inc(-b.R,-b.R);if(st.cmp){inc(r0,r0);inc(-r0,-r0);}
+  G.box=[x0,x1,y0,y1];}
+
+/* ----- Exercises ----- */
+const TASKS=[
+  {t:'<b>The ISS.</b> Read off the orbital period and orbital speed and check <i class="m">T</i> = 2π√(<i class="m">a</i><sup>3</sup>/<i class="m">GM</i>) by hand. How many times a day does the ISS circle the Earth? Compare with the GPS orbit: why are higher satellites slower?',ex:'iss'},
+  {t:'<b>Escape velocity.</b> Starting from the ISS orbit, increase <i class="m">v</i><sub>0</sub> with <kbd>→</kbd>. At what ratio <i class="m">v</i><sub>0</sub>/<i class="m">v</i><sub>c</sub> does the orbit open up? Watch the sign of <i class="m">ε</i> and the energy line in the effective potential.',set:{ex:'iss',q:1.35,cmp:true}},
+  {t:'<b>Same energy, same period.</b> Here <i class="m">v</i><sub>0</sub> = <i class="m">v</i><sub>c</sub>, but the satellite is launched at <i class="m">γ</i> = 30°. The orbit becomes elliptical. What happens to <i class="m">a</i> and <i class="m">T</i> when you change <i class="m">γ</i>? Explain using the vis-viva equation.',set:{ex:'geo',g:30,cmp:true}},
+  {t:'<b>Law of areas.</b> The Molniya orbit is highly eccentric. How long does the satellite take for the half of the orbit around apogee? Why does Russia use such orbits for communication at high latitudes? Use angular momentum to show that <i class="m">v</i><sub>P</sub>/<i class="m">v</i><sub>A</sub> = <i class="m">r</i><sub>A</sub>/<i class="m">r</i><sub>P</sub>.',set:{ex:'molniya',area:true}},
+  {t:'<b>Into geostationary orbit.</b> The transfer orbit (GTO) reaches up to GEO altitude. What is the speed at apogee, and what change in velocity Δ<i class="m">v</i> does the satellite need there to circularise (neglecting inclination)?',set:{ex:'gto',cmp:true}},
+  {t:'<b>Newton\'s cannonball.</b> Fired from a 2000 km tall tower at 0.8 <i class="m">v</i><sub>c</sub>, the ball hits the ground; the dashed line shows how the ellipse would continue around a point mass. From which <i class="m">v</i><sub>0</sub> on does it miss the Earth? Where is the perigee then? More on this in the tutorial <a href="/en/tutorials/newtons-kanonenball/">Newton\'s cannonball</a>.',ex:'cannon'},
+  {t:'<b>Kepler\'s third law.</b> All planets lie on a straight line in the log-log plot. What is its slope? Determine the mass of the Sun from <i class="m">a</i> = 1 AU and <i class="m">T</i> = 1 year (<i class="m">G</i> = 6.674·10<sup>−11</sup> N m²/kg²).',ex:'earthorb'},
+  {t:'<b>To Mars.</b> The Hohmann orbit touches the orbits of Earth and Mars. How long does the flight take? How much faster than the Earth (29.8 km/s) must the probe be, and why is a fraction of the escape velocity from the Solar System enough for that?',set:{ex:'hohmann',cmp:true}}
+];
+(function(){const ol=$('#tasks');TASKS.forEach(t=>{const li=document.createElement('li');
+  li.innerHTML=`<p>${t.t}</p><button class="btn" type="button">Set up</button>`;
+  li.querySelector('button').addEventListener('click',()=>{const s=t.set||{ex:t.ex};st.area=false;st.cmp=false;st.acc=false;st.geo=true;
+    const e=EXM[s.ex];st.body=e.b;st.lgr=Math.log10(e.r);st.q=e.q;st.g=e.g;st.sel=s.ex;st.auto=true;
+    for(const k of ['q','g','area','cmp','acc'])if(k in s){st[k]=s[k];if(k==='q'||k==='g')st.sel=null;}
+    playing=true;$('#play').textContent='Pause';sync();});
+  ol.appendChild(li);});})();
+
+/* ----- Drawing helpers ----- */
+let C={},dpr=1;
+function readColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  C={stage:g('--stage'),ink:g('--ink'),muted:g('--muted'),grid:g('--grid'),line:g('--line'),accent:g('--accent'),panel:g('--panel'),
+    orbit:g('--c-orbit'),v:g('--c-v'),acc:g('--c-acc'),kin:g('--c-kin'),pot:g('--c-pot'),cent:g('--c-cent'),cmp:g('--c-cmp'),
+    sec0:g('--c-sec0'),sec1:g('--c-sec1'),crash:g('--c-crash'),pt:g('--c-pt'),
+    body:{earth:g('--c-earth'),moon:g('--c-moon'),mars:g('--c-mars'),sun:g('--c-sun')},mono:g('--f-mono')||'monospace',ui:g('--f-ui')||'sans-serif'};}
+function ctxOf(cv){const r=cv.getBoundingClientRect();const W=Math.max(10,r.width),H=Math.max(10,r.height);
+  const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);return {c,W,H};}
+function rgb(col){if(col.startsWith('#')&&col.length===7){const n=parseInt(col.slice(1),16);return [n>>16,(n>>8)&255,n&255];}return [128,128,128];}
+function mix(a,b,t){const p=rgb(a),q=rgb(b);return `rgb(${p.map((v,i)=>Math.round(v*(1-t)+q[i]*t)).join(',')})`;}
+function hexA(col,a){const [r,g,b]=rgb(col);return `rgba(${r},${g},${b},${a})`;}
+function halo(c,txt,x,y){c.save();c.strokeStyle=hexA(C.stage,0.92);c.lineWidth=4;c.lineJoin='round';c.strokeText(txt,x,y);c.restore();c.fillText(txt,x,y);}
+function rich(c,s,x,y,o){o=o||{};const sz=o.size||11.5,wt=o.weight||500,parts=[],re=/([_^])\{([^}]*)\}/g;let last=0,m;
+  while((m=re.exec(s))){if(m.index>last)parts.push([s.slice(last,m.index),0]);parts.push([m[2],m[1]==='_'?1:-1]);last=re.lastIndex;}
+  if(last<s.length)parts.push([s.slice(last),0]);
+  const fnt=k=>`${wt} ${k?sz*0.74:sz}px ${C.ui}`;let W=0;for(const q of parts){c.font=fnt(q[1]);W+=c.measureText(q[0]).width;}
+  const al=o.align||'left';let px=al==='center'?x-W/2:al==='right'?x-W:x;const ta=c.textAlign;c.textAlign='left';
+  for(const q of parts){c.font=fnt(q[1]);const dy=q[1]===1?sz*0.3:q[1]===-1?-sz*0.42:0;if(o.halo)halo(c,q[0],px,y+dy);else c.fillText(q[0],px,y+dy);px+=c.measureText(q[0]).width;}
+  c.textAlign=ta;return W;}
+function arrow(c,x1,y1,x2,y2,col,lw){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<2)return;const ux=dx/L,uy=dy/L,hl=Math.min(11,0.45*L+3),hw=hl*0.5;
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*hl*0.8,y2-uy*hl*0.8);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*hl-uy*hw,y2-uy*hl+ux*hw);c.lineTo(x2-ux*hl+uy*hw,y2-uy*hl-ux*hw);c.closePath();c.fill();}
+function niceStep(range,n){const raw=range/n,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e;return (f<1.5?1:f<3?2:f<7?5:10)*e;}
+function ticks(a,b,n){const s=niceStep(b-a,n),out=[];for(let v=Math.ceil(a/s)*s;v<=b+s*1e-9;v+=s)out.push(Math.abs(v)<s*1e-9?0:v);return out;}
+function tickLab(v){return num(v,3);}
+
+/* ----- Orbit view ----- */
+let ARROW=null;
+const arrowScale=(W,H)=>Math.max(38,Math.min(78,Math.min(W,H)*0.13));
+function fitView(W,H){const [x0,x1,y0,y1]=G.box,AS=arrowScale(W,H),padL=st.geo?70:24,padR=st.geo?70:24,padT=50,padB=40;
+  const tip=(s)=>[G.r0+AS*st.q*Math.sin(st.g*deg)/s,AS*st.q*Math.cos(st.g*deg)/s];
+  let bx=[x0,x1,y0,y1],s=1;
+  for(let it=0;it<3;it++){s=Math.min((W-padL-padR)/Math.max(1e-9,bx[1]-bx[0]),(H-padT-padB)/Math.max(1e-9,bx[3]-bx[2]));const [tx,ty]=tip(s);
+    bx=[Math.min(x0,tx),Math.max(x1,tx+14/s),Math.min(y0,ty),Math.max(y1,ty+14/s)];}
+  s=Math.min((W-padL-padR)/(bx[1]-bx[0]),(H-padT-padB)/(bx[3]-bx[2]));
+  return {s,cx:(bx[0]+bx[1])/2,cy:(bx[2]+bx[3])/2,ox:(padL+W-padR)/2,oy:(padT+H-padB)/2,AS};}
+function curState(){const t=MS.t0+(O.type==='ell'&&!MS.crash?(tau%O.T):Math.min(tau,MS.D));return stateAt(O,nuOfT(O,t));}
+function drawOrbit(){if(!O)return;const {c,W,H}=ctxOf($('#orb'));
+  if(!VLOCK||!VIEW)VIEW=fitView(W,H);const V=VIEW,X=x=>V.ox+(x-V.cx)*V.s,Y=y=>V.oy-(y-V.cy)*V.s,b=B(),bc=C.body[b.col];
+  const poly=(pts,col,lw,dash)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.setLineDash([]);};
+  // law of areas
+  if(st.area){G.sect.forEach((pts,k)=>{c.fillStyle=hexA(k%2?C.sec1:C.sec0,0.17);c.beginPath();c.moveTo(X(0),Y(0));pts.forEach(p=>c.lineTo(X(p[0]),Y(p[1])));c.closePath();c.fill();
+    c.strokeStyle=hexA(k%2?C.sec1:C.sec0,0.5);c.lineWidth=1;c.stroke();});}
+  // reference orbits
+  if(st.cmp){c.strokeStyle=C.cmp;c.lineWidth=1.4;c.setLineDash([6,5]);c.beginPath();c.arc(X(0),Y(0),G.r0*V.s,0,2*Math.PI);c.stroke();
+    const pp=[];for(let i=-200;i<=200;i++){const th=i/200*Math.PI*0.94,r=2*G.r0/(1+Math.cos(th));pp.push([r*Math.cos(th),r*Math.sin(th)]);}
+    c.strokeStyle=C.acc;c.beginPath();pp.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.setLineDash([]);
+    c.fillStyle=C.cmp;c.textBaseline='bottom';rich(c,'circular orbit (v_{c})',X(-G.r0*0.71),Y(G.r0*0.71)-4,{size:11,weight:600,halo:true,align:'right'});}
+  // orbit geometry
+  const ell=O.type==='ell',geo=st.geo;
+  if(geo&&ell&&O.e>0.005){const cw=Math.cos(O.w),sw=Math.sin(O.w);
+    c.strokeStyle=hexA(C.muted,0.8);c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(X(O.rp*cw),Y(O.rp*sw));c.lineTo(X(-O.ra*cw),Y(-O.ra*sw));c.stroke();c.setLineDash([]);
+    const cx=-O.a*O.e*cw,cy=-O.a*O.e*sw,fx=2*cx,fy=2*cy;
+    c.strokeStyle=C.muted;c.lineWidth=1.3;c.beginPath();c.moveTo(X(cx)-4,Y(cy));c.lineTo(X(cx)+4,Y(cy));c.moveTo(X(cx),Y(cy)-4);c.lineTo(X(cx),Y(cy)+4);c.stroke();
+    c.beginPath();c.arc(X(fx),Y(fy),3.5,0,2*Math.PI);c.stroke();
+    c.fillStyle=C.muted;c.textBaseline='top';if(Math.hypot(X(fx)-X(0),Y(fy)-Y(0))>40)rich(c,'F′',X(fx)+5,Y(fy)+4,{size:11,weight:600,halo:true});
+    const mx=(cx+O.rp*cw)/2,my=(cy+O.rp*sw)/2;c.fillStyle=C.ink;c.textBaseline='bottom';if(O.a*V.s>40)rich(c,'a',X(mx),Y(my)-5,{size:13,weight:600,halo:true,align:'center'});}
+  if(geo&&!ell){const A=Math.abs(isFinite(O.a)?O.a:0),cw=Math.cos(O.w),sw=Math.sin(O.w);
+    if(O.type==='hyp'){const xc=(O.rp+A),na=Math.acos(-1/O.e);c.strokeStyle=hexA(C.muted,0.7);c.lineWidth=1;c.setLineDash([3,5]);
+      for(const sg of [1,-1]){const dx=Math.cos(sg*na),dy=Math.sin(sg*na),L=4*MS.rlim;
+        const P=(t)=>{const x=xc+dx*t,y=dy*t;return [X(x*cw-y*sw),Y(x*sw+y*cw)];};const [a1,b1]=P(-L),[a2,b2]=P(L);c.beginPath();c.moveTo(a1,b1);c.lineTo(a2,b2);c.stroke();}
+      c.setLineDash([]);}}
+  // orbit
+  if(G.rest)poly(G.rest,hexA(C.orbit,0.55),1.3,[5,5]);
+  (G.restParts||[]).forEach(p=>poly(p,hexA(C.orbit,0.55),1.3,[5,5]));
+  poly(G.fly,C.orbit,2.2);
+  // central body
+  const pr=Math.max(3,b.R*V.s);
+  if(b.sun){const gr=c.createRadialGradient(X(0),Y(0),pr*0.3,X(0),Y(0),pr+16);gr.addColorStop(0,hexA(bc,0.55));gr.addColorStop(1,hexA(bc,0));c.fillStyle=gr;c.beginPath();c.arc(X(0),Y(0),pr+16,0,2*Math.PI);c.fill();}
+  const gr=c.createRadialGradient(X(0)-pr*0.35,Y(0)-pr*0.35,pr*0.1,X(0),Y(0),pr);gr.addColorStop(0,mix(bc,'#ffffff',0.28));gr.addColorStop(1,bc);
+  c.fillStyle=gr;c.beginPath();c.arc(X(0),Y(0),pr,0,2*Math.PI);c.fill();
+  if(pr>26){c.fillStyle=hexA(C.stage,0.9);c.font=`600 12px ${C.ui}`;c.textAlign='center';c.textBaseline='middle';c.fillText(b.name,X(0),Y(0));c.textAlign='left';}
+  // periapsis and apoapsis
+  if(geo&&O.e>0.005){const cw=Math.cos(O.w),sw=Math.sin(O.w);
+    const mark=(r,sgn,lab)=>{const x=sgn*r*cw,y=sgn*r*sw,px=X(x),py=Y(y);c.fillStyle=C.pt;c.beginPath();c.moveTo(px,py-5);c.lineTo(px+5,py);c.lineTo(px,py+5);c.lineTo(px-5,py);c.closePath();c.fill();
+      const ox=sgn*cw,oy=-sgn*sw;c.textBaseline='middle';rich(c,lab,px+ox*10,py+oy*10+(Math.abs(oy)>0.7?oy*4:0),{size:11.5,weight:600,halo:true,align:ox>0.3?'left':ox<-0.3?'right':'center'});};
+    if(O.rp>b.R)mark(O.rp,1,b.peri);if(ell)mark(O.ra,-1,b.apo);}
+  // impact
+  if(MS.crash){const s=stateAt(O,MS.nuEnd),px=X(s.x),py=Y(s.y);c.strokeStyle=C.crash;c.lineWidth=2.4;c.beginPath();c.moveTo(px-6,py-6);c.lineTo(px+6,py+6);c.moveTo(px+6,py-6);c.lineTo(px-6,py+6);c.stroke();
+    c.fillStyle=C.crash;c.textBaseline='middle';const ox=Math.cos(s.th),oy=-Math.sin(s.th);rich(c,'impact',px+ox*14,py+oy*14,{size:11.5,weight:600,halo:true,align:ox>0.3?'left':ox<-0.3?'right':'center'});}
+  // launch arrow (draggable)
+  const AS=V.AS,sx=X(G.r0),sy=Y(0),tx=sx+AS*st.q*Math.sin(st.g*deg),ty=sy-AS*st.q*Math.cos(st.g*deg);
+  c.strokeStyle=hexA(C.muted,0.7);c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(sx,sy+AS*0.5);c.lineTo(sx,sy-AS*1.2);c.stroke();c.setLineDash([]);
+  if(Math.abs(st.g)>=1){c.strokeStyle=C.accent;c.lineWidth=1.2;const rr=Math.min(28,AS*st.q*0.6);c.beginPath();const a0=-Math.PI/2,a1=-Math.PI/2+st.g*deg;c.arc(sx,sy,rr,Math.min(a0,a1),Math.max(a0,a1));c.stroke();
+    c.fillStyle=C.accent;c.textBaseline='middle';rich(c,'γ',sx+(rr+8)*Math.cos(-Math.PI/2+st.g*deg/2)+(st.g>0?2:-2),sy+(rr+8)*Math.sin(-Math.PI/2+st.g*deg/2),{size:12,weight:600,halo:true,align:'center'});}
+  arrow(c,sx,sy,tx,ty,C.accent,2.6);
+  c.fillStyle=C.panel;c.strokeStyle=C.accent;c.lineWidth=2;c.beginPath();c.arc(tx,ty,6,0,2*Math.PI);c.fill();c.stroke();
+  c.fillStyle=C.accent;c.textBaseline='bottom';rich(c,'v_{0}',tx+9,ty-4,{size:12.5,weight:600,halo:true});
+  c.strokeStyle=C.accent;c.lineWidth=1.6;c.beginPath();c.arc(sx,sy,4,0,2*Math.PI);c.stroke();
+  ARROW={tx,ty,sx,sy,AS};
+  // satellite
+  const S=curState(),bx=X(S.x),by=Y(S.y);
+  if(st.acc){const g=O.mu/(S.r*S.r),g0=O.mu/(G.r0*G.r0),L=Math.min(3,g/g0)*AS*0.6;arrow(c,bx,by,bx-L*S.x/S.r,by+L*S.y/S.r,C.acc,2.2);}
+  const Lv=AS*S.v/G.vk0;arrow(c,bx,by,bx+Lv*S.vx/S.v,by-Lv*S.vy/S.v,C.v,2.4);
+  c.fillStyle=C.ink;c.strokeStyle=C.stage;c.lineWidth=2;c.beginPath();c.arc(bx,by,5.5,0,2*Math.PI);c.fill();c.stroke();
+  // scale bar
+  const unit=b.sun?AU:1e3,uL=b.sun?'AU':'km',Lw=niceStep(W*0.6/V.s/unit,3)*unit,Lp=Lw*V.s;
+  c.strokeStyle=C.muted;c.lineWidth=1.5;const y0=H-14;c.beginPath();c.moveTo(14,y0-4);c.lineTo(14,y0);c.lineTo(14+Lp,y0);c.lineTo(14+Lp,y0-4);c.stroke();
+  c.fillStyle=C.muted;c.font=`11px ${C.mono}`;c.textBaseline='bottom';c.fillText((b.sun?num(Lw/unit,3):grp(Lw/unit))+' '+uL,18+Lp,y0+1);
+  // time and instantaneous values
+  const tt=O.type==='ell'&&!MS.crash?tau:Math.min(tau,MS.D);
+  c.fillStyle=C.ink;c.textBaseline='top';c.font=`600 13px ${C.mono}`;halo(c,'t = '+fTime(tt),12,10);
+  c.fillStyle=C.muted;c.font=`12px ${C.mono}`;halo(c,`r = ${fLen(S.r)}   v = ${fV(S.v)}`,12,28);
+  c.textAlign='right';halo(c,'time-lapse '+PDEF.lgf.fmt(st.lgf),W-12,10);c.textAlign='left';}
+
+/* ----- Effective potential ----- */
+function drawUeff(){if(!O)return;const {c,W,H}=ctxOf($('#ueff')),b=B(),L=58,Rm=12,T=10,Bm=36,w=W-L-Rm,h=H-T-Bm;
+  const unit=b.sun?AU:1e3,ell=O.type==='ell';
+  let rMax=ell?Math.min(1.18*O.ra,Math.max(60*O.rp,1.3*O.r0)):MS.rlim;rMax=Math.max(rMax,1.25*O.r0,1.4*O.rp);
+  const Umin=-O.mu/(2*O.p),yLo=1.45*Umin,yHi=Math.max(O.eps,0)+0.55*Math.abs(Umin);
+  const X=r=>L+r/rMax*w,Yv=u=>T+h-(u-yLo)/(yHi-yLo)*h;
+  c.strokeStyle=C.grid;c.lineWidth=1;c.font=`11px ${C.mono}`;c.fillStyle=C.muted;
+  const xt=ticks(0,rMax/unit,4),yt=ticks(yLo/1e6,yHi/1e6,4);
+  c.textAlign='center';c.textBaseline='top';for(const v of xt){const x=X(v*unit);c.beginPath();c.moveTo(x+0.5,T);c.lineTo(x+0.5,T+h);c.stroke();c.fillText(b.sun?tickLab(v):grp(v),x,T+h+4);}
+  c.textAlign='right';c.textBaseline='middle';for(const v of yt){const y=Yv(v*1e6);c.beginPath();c.moveTo(L,y+0.5);c.lineTo(L+w,y+0.5);c.stroke();c.fillText(tickLab(v),L-5,y);}
+  c.save();c.beginPath();c.rect(L,T,w,h);c.clip();
+  // central body
+  const xb=X(b.R);if(xb>L+1){c.fillStyle=hexA(C.body[b.col],0.16);c.fillRect(L,T,xb-L,h);if(xb-L>40){c.fillStyle=C.muted;c.textAlign='left';c.textBaseline='top';c.font=`11px ${C.ui}`;c.fillText('body',L+4,T+4);}}
+  c.strokeStyle=C.ink;c.lineWidth=1;c.beginPath();c.moveTo(L,Yv(0)+0.5);c.lineTo(L+w,Yv(0)+0.5);c.stroke();
+  const curve=(f,col,lw,dash)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();let pen=false;for(let i=1;i<=400;i++){const r=rMax*i/400,u=f(r);const y=Yv(u);if(y<-1e4){pen=false;continue;}if(y>1e5){pen=false;continue;}pen?c.lineTo(X(r),y):c.moveTo(X(r),y);pen=true;}c.stroke();c.setLineDash([]);};
+  const hh=O.h*O.h/2;
+  curve(r=>-O.mu/r,C.pot,1.4,[5,4]);curve(r=>hh/(r*r),C.cent,1.4,[2,3]);curve(r=>-O.mu/r+hh/(r*r),C.accent,2.4);
+  // energy line: solid in the allowed region
+  const yE=Yv(O.eps),xp=X(O.rp),xa=ell?X(O.ra):L+w;
+  c.strokeStyle=hexA(C.ink,0.45);c.lineWidth=1.2;c.setLineDash([4,4]);c.beginPath();c.moveTo(L,yE);c.lineTo(L+w,yE);c.stroke();c.setLineDash([]);
+  c.strokeStyle=C.ink;c.lineWidth=2.2;c.beginPath();c.moveTo(xp,yE);c.lineTo(Math.min(xa,L+w),yE);c.stroke();
+  c.fillStyle=C.pt;for(const x of ell?[xp,xa]:[xp])if(x<=L+w){c.beginPath();c.arc(x,yE,4,0,2*Math.PI);c.fill();}
+  // current distance: gap ε − U_eff = ṙ²/2
+  const S=curState(),xr=X(S.r),yu=Yv(-O.mu/S.r+hh/(S.r*S.r));
+  if(xr<=L+w){c.strokeStyle=C.v;c.lineWidth=3;c.beginPath();c.moveTo(xr,yu);c.lineTo(xr,yE);c.stroke();
+    c.fillStyle=C.accent;c.beginPath();c.arc(xr,yu,3.5,0,2*Math.PI);c.fill();c.fillStyle=C.ink;c.beginPath();c.arc(xr,yE,4.5,0,2*Math.PI);c.fill();}
+  c.restore();
+  c.strokeStyle=C.line;c.strokeRect(L+0.5,T+0.5,w-1,h-1);
+  c.fillStyle=C.ink;c.textBaseline='bottom';
+  if(yE>T+14&&yE<T+h-4)rich(c,'ε',L+w-6,yE-3,{size:13,weight:600,halo:true,align:'right'});
+  c.fillStyle=C.accent;const rl=Math.min(rMax*0.85,Math.max(O.p*2.2,rMax*0.55));const yl=Yv(-O.mu/rl+hh/(rl*rl));if(yl>T+12&&yl<T+h-10)rich(c,'U_{eff}',X(rl),yl+16,{size:11.5,weight:600,halo:true,align:'center'});
+  c.fillStyle=C.muted;c.font=`11.5px ${C.ui}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('distance r ('+(b.sun?'AU':'km')+')',L+w/2,H-1);
+  c.save();c.translate(11,T+h/2);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText('energy (MJ/kg)',0,0);c.restore();c.textAlign='left';}
+function ueffNote(){const b=B();
+  let s=`Only <i class="m">ε</i> ≥ <i class="m">U</i><sub>eff</sub> is allowed: `;
+  s+=O.type==='ell'?`<i class="m">r</i> between <b>${fLen(O.rp)}</b> and <b>${fLen(O.ra)}</b>.`:`<i class="m">r</i> ≥ <b>${fLen(O.rp)}</b>, unbounded outwards.`;
+  s+=` Orange: radial kinetic energy <i class="m">ṙ</i><sup>2</sup>/2. Dashed: −<i class="m">μ</i>/<i class="m">r</i> (blue) and <i class="m">h</i><sup>2</sup>/2<i class="m">r</i><sup>2</sup> (purple).`;
+  if(O.rp<b.R)s+=` The orbit reaches below the surface (grey).`;
+  $('#ueffNote').innerHTML=s;}
+
+/* ----- Energy versus time ----- */
+function tUnit(D){if(D<120)return [1,'s'];if(D<7200)return [60,'min'];if(D<72*3600)return [3600,'h'];if(D<(B().sun?0.75*YR:400*DAY))return [DAY,'d'];return [YR,'years'];}
+function drawEner(){if(!O)return;const {c,W,H}=ctxOf($('#ener')),L=58,Rm=44,T=10,Bm=36,w=W-L-Rm,h=H-T-Bm,[tu,tl]=tUnit(MS.D);
+  let lo=0,hi=0;for(const p of G.en){lo=Math.min(lo,p[2],p[1]+p[2]);hi=Math.max(hi,p[1],p[1]+p[2]);}
+  const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  const X=t=>L+t/MS.D*w,Yv=u=>T+h-(u-lo)/(hi-lo)*h;
+  c.strokeStyle=C.grid;c.lineWidth=1;c.font=`11px ${C.mono}`;c.fillStyle=C.muted;
+  c.textAlign='center';c.textBaseline='top';for(const v of ticks(0,MS.D/tu,4)){const x=X(v*tu);c.beginPath();c.moveTo(x+0.5,T);c.lineTo(x+0.5,T+h);c.stroke();c.fillText(tickLab(v),x,T+h+4);}
+  c.textAlign='right';c.textBaseline='middle';for(const v of ticks(lo/1e6,hi/1e6,4)){const y=Yv(v*1e6);c.beginPath();c.moveTo(L,y+0.5);c.lineTo(L+w,y+0.5);c.stroke();c.fillText(tickLab(v),L-5,y);}
+  c.strokeStyle=C.ink;c.beginPath();c.moveTo(L,Yv(0)+0.5);c.lineTo(L+w,Yv(0)+0.5);c.stroke();
+  const line=(k,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();G.en.forEach((p,i)=>{const u=k===3?p[1]+p[2]:p[k],x=X(p[0]),y=Yv(u);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();};
+  line(1,C.kin,2);line(2,C.pot,2);line(3,C.ink,2.4);
+  const last=G.en[G.en.length-1];c.textBaseline='middle';
+  const labs=[[last[1],C.kin,'E_{kin}'],[last[2],C.pot,'E_{pot}'],[last[1]+last[2],C.ink,'E_{tot}']].map(q=>[Yv(q[0]),q[1],q[2]]).sort((a,b)=>a[0]-b[0]);
+  for(let i=1;i<3;i++)if(labs[i][0]-labs[i-1][0]<13)labs[i][0]=labs[i-1][0]+13;
+  for(const [y,col,t] of labs){c.fillStyle=col;rich(c,t,L+w+4,Math.min(H-Bm,y),{size:11,weight:600});}
+  // time marker
+  const tt=O.type==='ell'&&!MS.crash?(tau%O.T):Math.min(tau,MS.D),S=curState(),x=X(tt);
+  c.strokeStyle=hexA(C.muted,0.8);c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+h);c.stroke();c.setLineDash([]);
+  for(const [u,col] of [[S.v*S.v/2,C.kin],[-O.mu/S.r,C.pot],[O.eps,C.ink]]){c.fillStyle=col;c.beginPath();c.arc(x,Yv(u),4,0,2*Math.PI);c.fill();}
+  c.strokeStyle=C.line;c.strokeRect(L+0.5,T+0.5,w-1,h-1);
+  c.fillStyle=C.muted;c.font=`11.5px ${C.ui}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(`time since launch (${tl})`,L+w/2,H-1);
+  c.save();c.translate(11,T+h/2);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText('energy per kg (MJ/kg)',0,0);c.restore();c.textAlign='left';}
+function enerNote(){let mn=Infinity,mx=-Infinity;for(const p of G.en){mn=Math.min(mn,p[1]);mx=Math.max(mx,p[1]);}
+  const span=O.type==='ell'&&!MS.crash?'one revolution':MS.crash?'until impact':'until the edge of the view';
+  $('#enerNote').innerHTML=`Shown: ${span}. <i class="m">E</i><sub>kin</sub> varies between ${fE(mn)} and ${fE(mx)}, <i class="m">E</i><sub>pot</sub> compensates exactly: <b><i class="m">E</i><sub>tot</sub> = ${fE(O.eps)}</b> stays constant.`;}
+
+/* ----- Kepler's third law ----- */
+const K3={
+  erde:[['ISS',6.79e6,92.7*60],['GPS',2.656e7,11.967*3600],['GEO',4.2164e7,86164],['Moon',3.844e8,27.32*DAY]],
+  mond:[['LRO (50 km)',1.788e6,113*60],['Apollo',1.847e6,118*60]],
+  mars:[['MRO',3.676e6,112*60],['Phobos',9.376e6,7.654*3600],['Deimos',2.3463e7,30.31*3600]],
+  sonne:[['Mercury',0.387,0.2408],['Venus',0.723,0.6152],['Earth',1,1],['Mars',1.524,1.881],['Ceres',2.77,4.60],['Jupiter',5.203,11.86],['Saturn',9.537,29.46],['Halley',17.83,75.3],['Uranus',19.19,84.01],['Neptune',30.07,164.8]].map(p=>[p[0],p[1]*AU,p[2]*YR])
+};
+function drawK3(){if(!O)return;const {c,W,H}=ctxOf($('#k3')),b=B(),L=50,Rm=12,T=10,Bm=36,w=W-L-Rm,h=H-T-Bm;
+  const ua=b.sun?AU:1e3,ut=b.sun?YR:3600,pts=K3[st.body];
+  let xa=Math.log10(b.rmin*0.8/ua),xb=Math.log10(b.rmax*1.2/ua);
+  for(const p of pts){xa=Math.min(xa,Math.log10(p[1]/ua)-0.15);xb=Math.max(xb,Math.log10(p[1]/ua)+0.15);}
+  const ell=O.type==='ell';if(ell){xa=Math.min(xa,Math.log10(O.a/ua)-0.15);xb=Math.max(xb,Math.log10(O.a/ua)+0.15);}
+  const lt=la=>Math.log10(2*Math.PI*Math.sqrt(Math.pow(Math.pow(10,la)*ua,3)/b.mu)/ut);
+  const ya=lt(xa)-0.25,yb=lt(xb)+0.25;
+  const X=v=>L+(v-xa)/(xb-xa)*w,Yv=v=>T+h-(v-ya)/(yb-ya)*h;
+  c.strokeStyle=C.grid;c.lineWidth=1;c.font=`11px ${C.mono}`;c.fillStyle=C.muted;
+  c.textAlign='center';c.textBaseline='top';for(let k=Math.ceil(xa);k<=xb;k++){const x=X(k);c.beginPath();c.moveTo(x+0.5,T);c.lineTo(x+0.5,T+h);c.stroke();c.fillText('10'+sup(k),x,T+h+4);}
+  c.textAlign='right';c.textBaseline='middle';for(let k=Math.ceil(ya);k<=yb;k++){const y=Yv(k);c.beginPath();c.moveTo(L,y+0.5);c.lineTo(L+w,y+0.5);c.stroke();c.fillText('10'+sup(k),L-5,y);}
+  c.save();c.beginPath();c.rect(L,T,w,h);c.clip();
+  c.strokeStyle=C.accent;c.lineWidth=2;c.beginPath();c.moveTo(X(xa),Yv(lt(xa)));c.lineTo(X(xb),Yv(lt(xb)));c.stroke();
+  c.font=`600 11px ${C.ui}`;
+  pts.forEach((p,i)=>{const x=X(Math.log10(p[1]/ua)),y=Yv(Math.log10(p[2]/ut));c.fillStyle=C.pt;c.beginPath();c.arc(x,y,3.6,0,2*Math.PI);c.fill();
+    c.fillStyle=C.ink;c.textBaseline='middle';const tw=c.measureText(p[0]).width;let right=(b.sun&&i%2===1)||x-8-tw<L;if(right&&x+8+tw>L+w)right=false;c.textAlign=right?'left':'right';halo(c,p[0],x+(right?7:-7),y+(right?7:-7));});
+  if(ell){const x=X(Math.log10(O.a/ua)),y=Yv(Math.log10(O.T/ut));c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,2*Math.PI);c.stroke();
+    c.beginPath();c.moveTo(x-11,y);c.lineTo(x-4,y);c.moveTo(x+4,y);c.lineTo(x+11,y);c.moveTo(x,y-11);c.lineTo(x,y-4);c.moveTo(x,y+4);c.lineTo(x,y+11);c.stroke();}
+  c.restore();c.textAlign='left';
+  c.strokeStyle=C.line;c.strokeRect(L+0.5,T+0.5,w-1,h-1);
+  c.fillStyle=C.muted;c.font=`11.5px ${C.ui}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(`semi-major axis a (${b.sun?'AU':'km'})`,L+w/2,H-1);
+  c.save();c.translate(11,T+h/2);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText(`orbital period T (${b.sun?'years':'h'})`,0,0);c.restore();c.textAlign='left';}
+function k3Note(){const b=B();let s=`Line: <i class="m">T</i> = 2π√(<i class="m">a</i><sup>3</sup>/<i class="m">GM</i>) with slope 3/2. Dots: measured orbits around ${b.akk}. `;
+  s+=O.type==='ell'?`Crosshair: current orbit, <i class="m">a</i> = ${fLen(O.a)}, <i class="m">T</i> = <b>${fTime(O.T)}</b>.`:`The current orbit is open and has no orbital period.`;
+  $('#k3Note').innerHTML=s;}
+
+/* ----- Key figures, status, legend ----- */
+function updateKZ(){const b=B(),ell=O.type==='ell',sun=b.sun;
+  const form=O.type==='hyp'?'hyperbola':O.type==='par'?'parabola':O.e<0.005?'circle':'ellipse';
+  const ht=r=>sun?fLen(r):fLen(r-b.R);
+  const vp=Math.sqrt(2*(O.eps+O.mu/O.rp)),va=ell?Math.sqrt(2*(O.eps+O.mu/O.ra)):NaN;
+  let s=`<div class="gh">Orbit</div>
+  <dt>Shape</dt><dd class="hi">${form}</dd>
+  <dt>Eccentricity <i>e</i></dt><dd>${O.e<1e-9?"0":num(O.e,4)}</dd>
+  <dt>Semi-major axis <i>a</i></dt><dd>${ell?fLen(O.a):O.type==='hyp'?'−'+fLen(-O.a):'∞'}</dd>
+  <dt>${cap(b.peri)} (${sun?'distance':'altitude'})</dt><dd>${ht(O.rp)}</dd>
+  <dt>${cap(b.apo)} (${sun?'distance':'altitude'})</dt><dd>${ell?ht(O.ra):'—'}</dd>
+  <dt>Orbital period <i>T</i></dt><dd class="hi">${ell?fTime(O.T):'—'}</dd>
+  <div class="gh">Conserved quantities (per kg)</div>
+  <dt>Energy <i>ε</i></dt><dd>${fE(O.eps)}</dd>
+  <dt>Angular momentum <i>h</i></dt><dd>${fH(O.h)}</dd>
+  <div class="gh">Speeds</div>
+  <dt>Launch <i>v</i><sub>0</sub></dt><dd>${fV(O.v0)}</dd>
+  <dt>Circular <i>v</i><sub>c</sub>(<i>r</i><sub>0</sub>)</dt><dd>${fV(G.vk0)}</dd>
+  <dt>Escape <i>v</i><sub>esc</sub>(<i>r</i><sub>0</sub>)</dt><dd>${fV(Math.SQRT2*G.vk0)}</dd>
+  <dt>At ${b.peri}</dt><dd>${O.rp>=b.R?fV(vp):'—'}</dd>
+  <dt>${ell?'At '+b.apo:'Far away <i>v</i><sub>∞</sub>'}</dt><dd>${ell?fV(va):fV(Math.sqrt(Math.max(0,2*O.eps)))}</dd>`;
+  if(MS.crash)s+=`<div class="gh">Impact</div><dt>Flight time</dt><dd class="hi">${fTime(MS.D)}</dd><dt>Impact speed</dt><dd>${fV(Math.sqrt(2*(O.eps+O.mu/b.R)))}</dd>`;
+  $('#kz').innerHTML=s;}
+function statusText(){const b=B(),name=st.sel?`<b>${EXM[st.sel].name}:</b> `:'';let t;
+  if(MS.crash)t=`<b>${b.sun?'Plunge into the Sun':'Impact'} after ${fTime(MS.D)}.</b> The orbit is ${O.type==='ell'?'an ellipse':O.type==='hyp'?'a hyperbola':'a parabola'} whose ${b.peri} would lie ${b.sun?'inside the Sun':'below the surface'} (${fLen(b.R-O.rp)} deep). Dashed: the continued flight around a point mass.`;
+  else if(O.type==='ell'&&O.e<0.005)t=`<b>Circular orbit.</b> At <i>v</i> = <i>v</i><sub>c</sub> gravity provides exactly the required centripetal force. <i>ε</i> &lt; 0: bound, one revolution takes ${fTime(O.T)}.`;
+  else if(O.type==='ell')t=`<b>Ellipse</b> (<i>e</i> = ${num(O.e,3)}). <i>ε</i> &lt; 0: bound, one revolution takes ${fTime(O.T)}. At ${b.peri} the body is ${num(O.ra/O.rp,3)} times as fast as at ${b.apo}.`;
+  else if(O.type==='par')t=`<b>Parabola.</b> <i>v</i><sub>0</sub> is exactly the escape velocity, <i>ε</i> = 0. The body just barely escapes.`;
+  else t=`<b>Hyperbola</b> (<i>e</i> = ${num(O.e,3)}). <i>ε</i> &gt; 0: the body escapes and, far away, still travels at <i>v</i><sub>∞</sub> = ${fV(Math.sqrt(2*O.eps))}.`;
+  $('#status').innerHTML=name+t;}
+function sw(col,dash,lw=2.4){return `<svg width="24" height="10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="${col}" stroke-width="${lw}" ${dash?`stroke-dasharray="${dash}"`:''}/></svg>`;}
+function aw(col){return `<svg width="24" height="10" aria-hidden="true"><line x1="1" y1="5" x2="16" y2="5" stroke="${col}" stroke-width="2.4"/><path d="M23 5 L15 1 L15 9 Z" fill="${col}"/></svg>`;}
+function buildLegend(){const it=[[sw('var(--c-orbit)'),'orbit'],[aw('var(--accent)'),'launch velocity (draggable)'],[aw('var(--c-v)'),'velocity']];
+  if(st.acc)it.push([aw('var(--c-acc)'),'acceleration']);
+  if(MS.crash||O.type!=='ell')it.push([sw('var(--c-orbit)','5 5',1.3),MS.crash?'continued flight without surface':'part not flown']);
+  if(st.area)it.push([`<svg width="24" height="10" aria-hidden="true"><rect width="11" height="10" fill="var(--c-sec0)" opacity=".35"/><rect x="12" width="11" height="10" fill="var(--c-sec1)" opacity=".35"/></svg>`,`equal times Δt = ${fTime(G.dtSect)}`]);
+  if(st.cmp)it.push([sw('var(--c-cmp)','6 5',1.4),'circular orbit'],[sw('var(--c-acc)','6 5',1.4),'escape parabola']);
+  $('#legend').innerHTML=it.map(([s,t])=>`<span>${s}${t}</span>`).join('');}
+
+/* ----- Dragging the launch arrow, keyboard ----- */
+(function(){const cv=$('#orb');
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  const near=(x,y)=>ARROW&&Math.hypot(x-ARROW.tx,y-ARROW.ty)<18;
+  const apply=(x,y)=>{const A=ARROW,dx=(x-A.sx)/A.AS,dy=-(y-A.sy)/A.AS;let q=Math.hypot(dx,dy),g=Math.atan2(dx,dy)/deg;
+    st.q=Math.max(0.05,Math.min(1.8,q));st.g=Math.max(-85,Math.min(85,g));st.sel=null;sync();};
+  cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);if(near(x,y)){dragging=true;VLOCK=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault();}});
+  cv.addEventListener('pointermove',e=>{const [x,y]=pos(e);if(dragging){apply(x,y);}else cv.style.cursor=near(x,y)?'grab':'default';});
+  const end=()=>{if(dragging){dragging=false;VLOCK=false;cv.style.cursor='default';dirty=true;}};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('keydown',e=>{const f=e.shiftKey?0.2:1;let used=true;
+    if(e.key==='ArrowRight')st.q+=0.01*f;else if(e.key==='ArrowLeft')st.q-=0.01*f;else if(e.key==='ArrowUp')st.g+=1*f;else if(e.key==='ArrowDown')st.g-=1*f;
+    else if(e.key===' '){$('#play').click();}else if(e.key==='r'||e.key==='R'){tau=0;hold=0;}else used=false;
+    if(used){e.preventDefault();if(e.key.startsWith('Arrow')){st.sel=null;sync();}}});})();
+
+/* ----- Loop ----- */
+let lastTs=0;
+function update(){readColors();updateKZ();statusText();buildLegend();ueffNote();enerNote();k3Note();drawOrbit();drawUeff();drawEner();drawK3();}
+function frameLoop(ts){const dt=lastTs?Math.min(0.05,(ts-lastTs)/1000):0;lastTs=ts;
+  if(dirty){dirty=false;update();}
+  else if(O){
+    if(playing&&!dragging){const f=Math.pow(10,st.lgf);
+      if(O.type==='ell'&&!MS.crash){tau+=dt*f;if(tau>1e6*O.T)tau%=O.T;}
+      else if(hold>0){hold-=dt;if(hold<=0){tau=0;hold=0;}}
+      else{tau+=dt*f;if(tau>=MS.D){tau=MS.D;hold=1.5;}}}
+    drawOrbit();drawUeff();drawEner();}
+  requestAnimationFrame(frameLoop);}
+function redrawAll(){readColors();dpr=Math.min(2,window.devicePixelRatio||1);if(O){drawOrbit();drawUeff();drawEner();drawK3();}}
+for(const id of ['#orb','#ueff','#ener','#k3'])new ResizeObserver(redrawAll).observe($(id).parentElement);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+dpr=Math.min(2,window.devicePixelRatio||1);
+buildControls();
+{const h=location.hash.slice(1).split('&');if(h.includes('dark'))document.documentElement.dataset.theme='dark';if(h.includes('light'))document.documentElement.dataset.theme='light';
+  const id=h.find(k=>EXM[k]);selectEx(id||'iss');
+  for(const k of ['area','cmp','acc'])if(h.includes(k))st[k]=true;
+  const q=h.find(k=>k.startsWith('q='));if(q){st.q=parseFloat(q.slice(2));st.sel=null;}
+  const g=h.find(k=>k.startsWith('g='));if(g){st.g=parseFloat(g.slice(2));st.sel=null;}
+  sync();
+  const tf=h.find(k=>k.startsWith('t='));if(tf)tau=parseFloat(tf.slice(2))*MS.D;
+  if(h.includes('pause')||matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;$('#play').textContent='Resume';}}
+requestAnimationFrame(frameLoop);
+</script>
+
+</body>
+</html>
