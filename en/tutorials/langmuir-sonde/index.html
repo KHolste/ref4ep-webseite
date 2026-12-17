@@ -77,8 +77,8 @@ sub, sup { font-size: 0.72em; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
 .controls { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
 .ctl { display: grid; gap: 4px; }
-.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
-.ctl label .num { color: var(--accent); font-weight: 500; }
+.ctl label { display: block; font-size: 13.5px; }
+.ctl label .num { color: var(--accent); font-weight: 500; float: right; }
 input[type="range"] { width: 100%; accent-color: var(--accent); }
 select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .group { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -109,7 +109,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .sw { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
 .sw.d { border-top-style: dashed; }
 .figs2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.toggle { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.toggle { display: block; font-size: 13px; color: var(--muted); }
 
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 .tablebox { overflow-x: auto; }
@@ -179,8 +179,8 @@ tr.sum td { border-bottom: 0; font-weight: 500; }
         <line x1="436" y1="130" x2="318" y2="130" stroke="var(--wall)" stroke-width="7" stroke-linecap="round"/>
         <line x1="318" y1="130" x2="290" y2="130" stroke="var(--metal)" stroke-width="3.5" stroke-linecap="round"/>
         <text x="324" y="112" font-size="12" fill="var(--ink)" font-family="var(--f-body)">Probe A<tspan font-size="9" dy="3">P</tspan></text>
-        <line id="aWe" x1="172" y1="84" x2="172" y2="36" stroke="var(--elec)" marker-end="url(#mE)"/>
-        <line id="aWi" x1="196" y1="84" x2="196" y2="36" stroke="var(--ion)" marker-end="url(#mI)"/>
+        <line id="aWe" x1="262" y1="84" x2="262" y2="36" stroke="var(--elec)" marker-end="url(#mE)"/>
+        <line id="aWi" x1="286" y1="84" x2="286" y2="36" stroke="var(--ion)" marker-end="url(#mI)"/>
         <line id="aBe" x1="118" y1="112" x2="67" y2="112" stroke="var(--elec)" marker-end="url(#mE)"/>
         <line id="aBi" x1="118" y1="150" x2="67" y2="150" stroke="var(--ion)" marker-end="url(#mI)"/>
         <line id="aSe" x1="298" y1="88" x2="298" y2="124" stroke="var(--elec)" marker-end="url(#mE)"/>
@@ -392,7 +392,7 @@ tr.sum td { border-bottom: 0; font-weight: 500; }
     if (a < 1e-6) { u = 'nA'; f = 1e9; } else if (a < 1e-3) { u = 'µA'; f = 1e6; } else if (a < 1) { u = 'mA'; f = 1e3; }
     return minus(sig(I * f)) + ' ' + u;
   }
-  const fmtV = (V, d = 1) => minus(nf(V, d)) + ' V';
+  const fmtV = (V, d = 1) => minus(nf(Math.abs(V) < 0.5 * 10 ** -d ? 0 : V, d)) + ' V';
   const sup = k => String(k).replace(/-/g, '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 
   function params() {
@@ -439,7 +439,7 @@ tr.sum td { border-bottom: 0; font-weight: 500; }
   }
   let clipN = 0;
   function plot(svg, o) {
-    const W = 640, Hh = o.h || 330, m = { l: 70, r: 18, t: 14, b: 46 };
+    const W = o.w || 640, Hh = o.h || 330, m = { l: 70, r: 18, t: 14, b: 46 };
     svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
     const pw = W - m.l - m.r, ph = Hh - m.t - m.b;
     const [x0, x1] = o.x, [y0, y1] = o.y;
@@ -599,7 +599,7 @@ tr.sum td { border-bottom: 0; font-weight: 500; }
     const vs = C.pts.flatMap(r => [r.Vp, r.Vw]).concat([C.lo, C.hi]);
     const vmin = Math.min(...vs) - 3, vmax = Math.max(...vs) + 3;
     plot($('pVp'), {
-      x: [C.lo, C.hi], y: [vmin, vmax], h: 360,
+      x: [C.lo, C.hi], y: [vmin, vmax], w: 440, h: 360,
       yfmt: v => minus(nf(v, 0)),
       xlabel: 'Probe voltage U (V)', ylabel: 'Potential (V)',
       series: [{ pts: [[C.lo, C.lo], [C.hi, C.hi]], c: 'var(--muted)', dash: true, w: 1.2 },
@@ -616,7 +616,7 @@ tr.sum td { border-bottom: 0; font-weight: 500; }
     for (let k = 0; k <= 60; k++) { const x = 1 - sh + sh * k / 60; prof.push([x, st.Vp + (S.U - st.Vp) * (k / 60) ** (4 / 3)]); }
     const pmin = Math.min(0, S.U, st.Vw, C.lo * 0 + Math.min(0, S.U)) - 5, pmax = Math.max(st.Vp, S.U, 0) + 5;
     plot($('pProf'), {
-      x: [0, 1], y: [Math.min(pmin, st.Vw - 5), pmax], h: 360, xTicks: false,
+      x: [0, 1], y: [Math.min(pmin, st.Vw - 5), pmax], w: 440, h: 360, xTicks: false,
       xLabels: [[0, S.noRef ? 'Wall' : 'Reference electrode'], [0.5, 'Plasma'], [1, 'Probe']],
       yfmt: v => minus(nf(v, 0)), ylabel: 'Potential (V)',
       hlines: [{ y: st.Vw, c: 'var(--wall)', t: 'Wall ' + fmtV(st.Vw) }],
@@ -645,7 +645,7 @@ tr.sum td { border-bottom: 0; font-weight: 500; }
     $('schVp').textContent = 'Φp = ' + fmtV(st.Vp);
     $('schU').textContent = 'U = ' + fmtV(S.U);
     $('schI').textContent = 'I_P = ' + fmtI(st.IS);
-    const w = I => Math.min(10, Math.max(0.6, 0.6 + 1.3 * Math.log10(Math.max(I, 1e-12) / 1e-7)));
+    const w = I => Math.min(7, Math.max(0.6, 0.6 + 1.3 * Math.log10(Math.max(I, 1e-12) / 1e-7)));
     const set = (id, I) => { $(id).setAttribute('stroke-width', w(I).toFixed(2)); $(id).setAttribute('opacity', I > 1e-9 ? 1 : 0.15); };
     set('aSe', st.probe.e); set('aSi', st.probe.i); set('aBe', st.ref.e); set('aBi', st.ref.i);
     set('aWe', wall.e); set('aWi', wall.i);
