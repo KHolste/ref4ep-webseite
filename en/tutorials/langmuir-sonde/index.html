@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langmuir probe in an insulating vessel – Tutorials – Ref4EP</title>
+<link rel="alternate" hreflang="de" href="https://www.ref4ep.de/tutorials/langmuir-sonde/">
+<link rel="alternate" hreflang="en" href="https://www.ref4ep.de/en/tutorials/langmuir-sonde/">
+<style>
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+.r4bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.r4bar a{color:var(--accent);text-decoration:none}.r4bar a:hover{text-decoration:underline}
+.r4bar .lang{margin-left:auto}
+/* Layout: Laborblatt. Kopf mit Anordnung, darunter Messplatz (Regler links, Diagramme rechts), danach Erklärtext in Lesespalte. */
+:root {
+  --bg: #f3f6f5;
+  --surface: #ffffff;
+  --ink: #16201d;
+  --muted: #56655f;
+  --line: #d3dcd8;
+  --accent: #0b6b69;      /* Plasmapotential, Modellkurve */
+  --elec: #2557d6;        /* Elektronen */
+  --ion: #c8581f;         /* Ionen */
+  --wall: #a8946b;        /* Dielektrikum */
+  --metal: #4a5550;       /* Elektroden */
+  --plasma: #9b4fc2;      /* Leuchten */
+  --good: #23824a;
+  --warn: #b07a10;
+  --bad: #b23b3b;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1514; --surface: #172020; --ink: #e2ebe8; --muted: #93a39d; --line: #2b3835;
+    --accent: #4cc3bf; --elec: #7f9fff; --ion: #ff9a5e; --wall: #bfa982; --metal: #b6c2bd; --plasma: #cf8cf0;
+    --good: #5cc887; --warn: #e3b04b; --bad: #ef7b7b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #172020; --ink: #e2ebe8; --muted: #93a39d; --line: #2b3835;
+  --accent: #4cc3bf; --elec: #7f9fff; --ion: #ff9a5e; --wall: #bfa982; --metal: #b6c2bd; --plasma: #cf8cf0;
+  --good: #5cc887; --warn: #e3b04b; --bad: #ef7b7b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 64px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 40px; }
+.wrap > .r4bar { margin-bottom: -22px; }
+h1, h2, h3 { font-family: var(--f-head); font-weight: 600; text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -0.01em; }
+h2 { font-size: 26px; }
+h3 { font-size: 18px; }
+p { margin: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); }
+var { font-style: italic; font-family: var(--f-body); }
+sub, sup { font-size: 0.72em; }
+
+/* Kopf */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; align-items: center; }
+.head .txt { display: grid; gap: 14px; min-width: 0; }
+.head .txt p { max-width: 62ch; }
+.schematic { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+.schematic svg { width: 100%; height: auto; display: block; }
+
+/* Messplatz */
+.lab { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
+.controls { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.ctl { display: grid; gap: 4px; }
+.ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.ctl label .num { color: var(--accent); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.group { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.group:first-child { border-top: 0; padding-top: 0; }
+.group h3 { font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-family: var(--f-mono); font-weight: 500; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-size: 13.5px; padding: 7px 12px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--accent); background: transparent; color: var(--accent);
+}
+button.primary { background: var(--accent); color: var(--surface); }
+button:hover { filter: brightness(1.1); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.plots { display: grid; gap: 20px; min-width: 0; }
+.readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.readout div { background: var(--surface); padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.readout .k { font-size: 12.5px; color: var(--muted); }
+.readout .v { font-family: var(--f-mono); font-size: 19px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.chip.good { color: var(--good); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); } .chip.info { color: var(--accent); }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 10px; display: grid; gap: 8px; min-width: 0; }
+.fig .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+.fig .src { font-size: 12px; color: var(--muted); }
+.fig .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
+.sw.d { border-top-style: dashed; }
+.figs2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.toggle { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.tablebox { overflow-x: auto; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+td.num { font-family: var(--f-mono); }
+tr.sum td { border-bottom: 0; font-weight: 500; }
+.bar { display: inline-block; height: 7px; border-radius: 2px; vertical-align: middle; margin-left: 8px; }
+
+/* Text */
+.prose { display: grid; gap: 34px; max-width: 760px; }
+.prose section { display: grid; gap: 12px; }
+.prose p, .prose li { max-width: 68ch; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.eq { font-family: var(--f-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; overflow-x: auto; white-space: nowrap; font-size: 14px; }
+.live { color: var(--accent); font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 960px) {
+  .head, .lab { grid-template-columns: minmax(0, 1fr); }
+  .controls { position: static; }
+  .figs2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readout .v { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="r4bar" aria-label="Ref4EP"><a href="/en/">Ref4EP</a><span aria-hidden="true">/</span><a href="/en/tutorials/">Tutorials</a><span aria-hidden="true">/</span><span>Langmuir probe</span><a class="lang" href="/tutorials/langmuir-sonde/" hreflang="de" lang="de" title="Deutsch">DE</a></nav>
+
+  <header class="head">
+    <div class="txt">
+      <span class="eyebrow">Tutorial · Plasma diagnostics</span>
+      <h1>Langmuir probe in an insulating vessel</h1>
+      <p>A Langmuir probe is a small metal electrode in a plasma. An adjustable voltage <var>U</var> is applied between the probe and a second electrode, the reference electrode. The current <var>I</var><sub>P</sub> in the external circuit is measured.</p>
+      <p>Here the plasma sits in a vessel made of an insulator, such as glass or ceramic. The vessel wall cannot carry a direct current. Direct current therefore has only one path: from the probe through the plasma to the reference electrode and back to the probe via the voltage source and the ammeter. This single condition determines where the plasma potential <var>Φ</var><sub>p</sub> settles.</p>
+      <p class="sub">For every probe voltage, the test bench below computes which ion and electron currents reach the probe, the reference electrode and the wall, and where the plasma potential settles. All potentials refer to the reference electrode (0 V). In the limiting case without a reference electrode, the reference point is the second terminal of the voltage source, which then leads nowhere.</p>
+    </div>
+    <figure class="schematic" style="margin:0">
+      <svg viewBox="0 0 520 330" role="img" aria-label="Schematic: plasma in an insulating vessel with the reference electrode on the left, the probe on the right, and voltage source and ammeter in series outside">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="var(--plasma)" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="var(--plasma)" stop-opacity="0.07"/>
+          </radialGradient>
+          <marker id="mE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--elec)"/></marker>
+          <marker id="mI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ion)"/></marker>
+        </defs>
+        <text x="230" y="14" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-body)">Insulating vessel wall (floating)</text>
+        <rect x="40" y="26" width="380" height="210" rx="18" fill="none" stroke="var(--wall)" stroke-width="12"/>
+        <rect x="52" y="38" width="356" height="186" rx="9" fill="url(#glow)"/>
+        <text x="215" y="190" text-anchor="middle" font-size="15" fill="var(--plasma)" font-family="var(--f-head)" font-weight="600">Plasma</text>
+        <text id="schVp" x="215" y="210" text-anchor="middle" font-size="13" fill="var(--accent)" font-family="var(--f-mono)">Φp = 17.3 V</text>
+        <g id="gRef">
+        <rect x="54" y="78" width="9" height="104" fill="var(--metal)"/>
+        <text x="70" y="70" font-size="12" fill="var(--ink)" font-family="var(--f-body)">Reference electrode A<tspan font-size="9" dy="3">R</tspan></text>
+        </g>
+        <g id="gOpen" opacity="0">
+        <circle cx="14" cy="196" r="4" fill="var(--surface)" stroke="var(--metal)" stroke-width="1.6"/>
+        <text x="22" y="192" font-size="11" fill="var(--muted)" font-family="var(--f-body)">open terminal</text>
+        </g>
+        <line x1="436" y1="130" x2="318" y2="130" stroke="var(--wall)" stroke-width="7" stroke-linecap="round"/>
+        <line x1="318" y1="130" x2="290" y2="130" stroke="var(--metal)" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="324" y="112" font-size="12" fill="var(--ink)" font-family="var(--f-body)">Probe A<tspan font-size="9" dy="3">P</tspan></text>
+        <line id="aWe" x1="172" y1="84" x2="172" y2="36" stroke="var(--elec)" marker-end="url(#mE)"/>
+        <line id="aWi" x1="196" y1="84" x2="196" y2="36" stroke="var(--ion)" marker-end="url(#mI)"/>
+        <line id="aBe" x1="118" y1="112" x2="67" y2="112" stroke="var(--elec)" marker-end="url(#mE)"/>
+        <line id="aBi" x1="118" y1="150" x2="67" y2="150" stroke="var(--ion)" marker-end="url(#mI)"/>
+        <line id="aSe" x1="298" y1="88" x2="298" y2="124" stroke="var(--elec)" marker-end="url(#mE)"/>
+        <line id="aSi" x1="310" y1="172" x2="310" y2="136" stroke="var(--ion)" marker-end="url(#mI)"/>
+        <polyline id="wRef" points="54,150 14,150 14,290 202,290" fill="none" stroke="var(--metal)" stroke-width="1.6"/>
+        <line x1="238" y1="290" x2="322" y2="290" stroke="var(--metal)" stroke-width="1.6"/>
+        <polyline points="358,290 474,290 474,130 436,130" fill="none" stroke="var(--metal)" stroke-width="1.6"/>
+        <circle cx="220" cy="290" r="18" fill="var(--surface)" stroke="var(--metal)" stroke-width="1.6"/>
+        <text x="220" y="295" text-anchor="middle" font-size="14" fill="var(--ink)" font-family="var(--f-head)">U</text>
+        <circle cx="340" cy="290" r="18" fill="var(--surface)" stroke="var(--metal)" stroke-width="1.6"/>
+        <text x="340" y="295" text-anchor="middle" font-size="14" fill="var(--ink)" font-family="var(--f-head)">A</text>
+        <text id="schU" x="220" y="326" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="var(--f-mono)">U = −20 V</text>
+        <text id="schI" x="340" y="326" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="var(--f-mono)">IP = …</text>
+        <text x="8" y="146" font-size="11" fill="var(--muted)" font-family="var(--f-mono)" text-anchor="start" transform="rotate(-90 8 146)">0 V</text>
+        <line x1="440" y1="44" x2="462" y2="44" stroke="var(--elec)" stroke-width="3" marker-end="url(#mE)"/>
+        <text x="468" y="48" font-size="11" fill="var(--muted)" font-family="var(--f-body)">e⁻</text>
+        <line x1="440" y1="64" x2="462" y2="64" stroke="var(--ion)" stroke-width="3" marker-end="url(#mI)"/>
+        <text x="468" y="68" font-size="11" fill="var(--muted)" font-family="var(--f-body)">Ion</text>
+        <text x="440" y="86" font-size="10" fill="var(--muted)" font-family="var(--f-body)">width ∝ log I</text>
+      </svg>
+    </figure>
+  </header>
+
+  <section class="lab" aria-label="Test bench">
+    <aside class="panel controls">
+      <div class="group">
+        <h3>Plasma</h3>
+        <div class="ctl">
+          <label for="gas">Gas</label>
+          <select id="gas">
+            <option value="Xe">Xenon (131.3 u)</option>
+            <option value="Kr">Krypton (83.8 u)</option>
+            <option value="Ar">Argon (39.9 u)</option>
+            <option value="He">Helium (4.0 u)</option>
+          </select>
+        </div>
+        <div class="ctl"><label for="te">Electron temperature <var>T</var><sub>e</sub> <span class="num" id="teV"></span></label><input id="te" type="range" min="0.5" max="10" step="0.1" value="3"></div>
+        <div class="ctl"><label for="ne">Density <var>n</var> <span class="num" id="neV"></span></label><input id="ne" type="range" min="14" max="18" step="0.05" value="16"></div>
+      </div>
+      <div class="group">
+        <h3>Areas</h3>
+        <div class="ctl"><label for="ap">Probe <var>A</var><sub>P</sub> <span class="num" id="apV"></span></label><input id="ap" type="range" min="-1" max="3" step="0.05" value="1"></div>
+        <div class="ctl"><label for="ab">Reference electrode <var>A</var><sub>R</sub> <span class="num" id="abV"></span></label><input id="ab" type="range" min="-2" max="3" step="0.05" value="2"></div>
+        <div class="ctl"><label for="aw">Vessel wall <var>A</var><sub>W</sub> <span class="num" id="awV"></span></label><input id="aw" type="range" min="1" max="3.7" step="0.05" value="2.8"></div>
+        <div class="btns" aria-label="Area ratio presets">
+          <button type="button" data-ratio="30">Single probe</button>
+          <button type="button" data-ratio="1">Borderline</button>
+          <button type="button" data-ratio="eq">Double probe</button>
+          <button type="button" data-ratio="none">No reference electrode</button>
+        </div>
+        <label class="toggle" for="noref"><input type="checkbox" id="noref"> no reference electrode (limiting case <var>A</var><sub>R</sub> = 0)</label>
+        <p class="sub" style="font-size:12.5px">The buttons set <var>A</var><sub>R</sub> to 30 times or 1 times the critical area ratio <var>j</var><sub>e0</sub>/<var>j</var><sub>i</sub> (see text), or to <var>A</var><sub>R</sub> = <var>A</var><sub>P</sub>.</p>
+      </div>
+      <div class="group">
+        <h3>Sweep the characteristic</h3>
+        <div class="ctl"><label for="u">Probe voltage <var>U</var> <span class="num" id="uV"></span></label><input id="u" type="range" min="-60" max="40" step="0.1" value="-20"></div>
+        <div class="btns"><button type="button" class="primary" id="play">Sweep</button></div>
+      </div>
+    </aside>
+
+    <div class="plots">
+      <div class="readout" aria-live="polite">
+        <div><span class="k">Plasma potential <var>Φ</var><sub>p</sub></span><span class="v" id="rVp"></span></div>
+        <div><span class="k">Probe relative to plasma <var>U</var> − <var>Φ</var><sub>p</sub></span><span class="v" id="rDV"></span></div>
+        <div><span class="k">Probe current <var>I</var><sub>P</sub></span><span class="v" id="rIS"></span></div>
+        <div><span class="k"><var>T</var><sub>e</sub> from the slope at <var>U</var></span><span class="v" id="rTe"></span></div>
+      </div>
+      <div class="chips"><span class="chip info" id="cReg"></span><span class="chip" id="cRat"></span></div>
+
+      <figure class="fig" style="margin:0">
+        <div class="top">
+          <h3>Langmuir characteristic <var>I</var><sub>P</sub>(<var>U</var>)</h3>
+          <label class="toggle"><input type="checkbox" id="logy"> electron part on a log scale</label>
+        </div>
+        <svg id="pIV"></svg>
+        <div class="legend">
+          <span><span class="sw" style="color:var(--accent)"></span>with the chosen reference electrode</span>
+          <span><span class="sw d" style="color:var(--muted)"></span>ideal (<var>A</var><sub>R</sub> → ∞)</span>
+        </div>
+        <p class="src">Model calculation (sheath model of this page), not a measurement. <var>I</var><sub>P</sub> &gt; 0: electrons flow from the plasma to the probe.</p>
+      </figure>
+
+      <div class="figs2">
+        <figure class="fig" style="margin:0">
+          <h3>Plasma and wall potential</h3>
+          <svg id="pVp"></svg>
+          <div class="legend">
+            <span><span class="sw" style="color:var(--accent)"></span><var>Φ</var><sub>p</sub></span>
+            <span><span class="sw" style="color:var(--wall)"></span>wall</span>
+            <span><span class="sw d" style="color:var(--muted)"></span><var>Φ</var> = <var>U</var></span>
+          </div>
+          <p class="src">Model calculation, potentials relative to the reference electrode.</p>
+        </figure>
+        <figure class="fig" style="margin:0">
+          <h3>Potential profile at the chosen <var>U</var></h3>
+          <svg id="pProf"></svg>
+          <p class="src">Model calculation; sheath thicknesses schematic, not to scale.</p>
+        </figure>
+      </div>
+
+      <figure class="fig" style="margin:0">
+        <h3>Currents to the surfaces at the chosen <var>U</var></h3>
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>Surface</th><th>Potential</th><th>Ion current</th><th>Electron current</th><th>Net (ions − electrons)</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="src">Model calculation. Magnitudes of the partial currents; a positive net value means the surface collects positive charge. Bars on a log scale over 6 decades.</p>
+      </figure>
+    </div>
+  </section>
+
+  <article class="prose">
+    <section>
+      <span class="eyebrow">1 · Current densities</span>
+      <h2>Currents to a surface in the plasma</h2>
+      <p>In front of every surface a thin boundary layer forms, the sheath, a few Debye lengths thick (for the settings above <span class="live" id="tLD"></span>). If the surface is below the plasma potential, the sheath slows electrons down and accelerates ions. Two current densities determine everything that follows.</p>
+      <p><b>Ions.</b> The ions reach the sheath edge at the Bohm speed <var>c</var><sub>s</sub> = √(<var>eT</var><sub>e</sub>/<var>M</var>). The density there has dropped to about <var>h</var> = e<sup>−1/2</sup> ≈ 0.61 of the plasma density. The ion current density therefore does not depend on the potential of the surface as long as it is below <var>Φ</var><sub>p</sub>:</p>
+      <div class="eq">j<sub>i</sub> = h · e · n · c<sub>s</sub> &nbsp;=&nbsp; <span class="live" id="tJi"></span></div>
+      <p><b>Electrons.</b> Without a sheath, the thermal flux of a Maxwell distribution would reach the surface. If the surface is ΔV = <var>Φ</var><sub>p</sub> − <var>V</var> below the plasma, only electrons with enough energy reach it (Boltzmann factor):</p>
+      <div class="eq">j<sub>e</sub> = j<sub>e0</sub> · exp(−ΔV / T<sub>e</sub>), &nbsp; j<sub>e0</sub> = e · n · √(eT<sub>e</sub> / 2π m<sub>e</sub>) &nbsp;=&nbsp; <span class="live" id="tJe"></span></div>
+      <p>The ratio <var>j</var><sub>e0</sub>/<var>j</var><sub>i</sub> = √(<var>M</var>/2π<var>m</var><sub>e</sub>)/<var>h</var> depends only on the ion mass. For the chosen gas it is <span class="live" id="tRat"></span>. A surface can therefore collect far more electrons than ions. This asymmetry causes all the effects on this page.</p>
+    </section>
+
+    <section>
+      <span class="eyebrow">2 · Wall</span>
+      <h2>The insulating wall floats</h2>
+      <p>A piece of the insulating wall cannot get rid of charge. In equilibrium it collects as many electrons as ions; the net current is zero at every point. To achieve this, the wall charges up negatively relative to the plasma until <var>j</var><sub>e</sub> = <var>j</var><sub>i</sub>:</p>
+      <div class="eq">V<sub>W</sub> = Φ<sub>p</sub> − T<sub>e</sub> · ln(j<sub>e0</sub>/j<sub>i</sub>) &nbsp;=&nbsp; Φ<sub>p</sub> − <span class="live" id="tDV"></span></div>
+      <p>The wall is usually the largest surface in the vessel. It therefore receives the largest partial currents (table above, row “Vessel wall”). But they cancel at every point. The wall contributes nothing to the direct-current circuit. It follows the plasma potential at a fixed distance and does not pin it. Only a conducting surface connected to the measuring circuit can set <var>Φ</var><sub>p</sub>.</p>
+    </section>
+
+    <section>
+      <span class="eyebrow">3 · Plasma potential</span>
+      <h2>The current balance sets the plasma potential</h2>
+      <p>The current that the probe draws from the plasma has to flow back through the reference electrode. The wall contributes no net current. For every voltage <var>U</var> therefore:</p>
+      <div class="eq">I<sub>P</sub>(U − Φ<sub>p</sub>) + I<sub>R</sub>(0 − Φ<sub>p</sub>) = 0</div>
+      <p>Both currents depend exponentially on <var>Φ</var><sub>p</sub> through the Boltzmann factor. The plasma therefore sets its potential exactly so that the reference electrode balances the probe current.</p>
+      <ul>
+        <li><b>Probe strongly negative (ion saturation).</b> The probe collects only ions, the small current <var>j</var><sub>i</sub><var>A</var><sub>P</sub>. The reference electrode must collect the same excess of electrons. For this, <var>Φ</var><sub>p</sub> drops very slightly below its value without a probe. That value is <var>T</var><sub>e</sub> ln(<var>j</var><sub>e0</sub>/<var>j</var><sub>i</sub>), because a reference electrode on its own floats.</li>
+        <li><b>Probe near <var>Φ</var><sub>p</sub> (electron saturation).</b> The probe draws the full electron current <var>j</var><sub>e0</sub><var>A</var><sub>P</sub>. The reference electrode now has to collect the same amount of net ion current. This only works if <var>Φ</var><sub>p</sub> rises and so keeps electrons away from it. It cannot supply more than its ion saturation current <var>j</var><sub>i</sub><var>A</var><sub>R</sub>.</li>
+      </ul>
+      <p>For <var>Φ</var><sub>p</sub> to stay nearly constant over the whole characteristic, the reference electrode must be able to balance the electron saturation current of the probe with ions:</p>
+      <div class="eq">A<sub>R</sub> / A<sub>P</sub> ≫ j<sub>e0</sub> / j<sub>i</sub> = √(M / 2π m<sub>e</sub>) / h</div>
+      <p>With the settings above, <var>A</var><sub>R</sub>/<var>A</var><sub>P</sub> = <span class="live" id="tAR"></span> and the critical ratio is <span class="live" id="tAR2"></span>. If the condition is violated, <var>Φ</var><sub>p</sub> moves along with the probe voltage (middle plot). The probe current then saturates at the ion saturation current of the reference electrode. With equal areas, the symmetric characteristic of the double probe appears, <var>I</var> = <var>I</var><sub>is</sub> tanh(<var>U</var>/2<var>T</var><sub>e</sub>).</p>
+    </section>
+
+    <section>
+      <span class="eyebrow">3a · Limiting case</span>
+      <h2>Limiting case without a reference electrode</h2>
+      <p>Without a reference electrode, the second terminal of the voltage source leads nowhere. The only conducting surface in the plasma is then the probe itself. The current balance reduces to <var>I</var><sub>P</sub>(<var>U</var> − <var>Φ</var><sub>p</sub>) = 0: the probe has to collect as many ions as electrons and behaves like a piece of wall.</p>
+      <div class="eq">I<sub>P</sub> = 0 &nbsp;for every U, &nbsp; Φ<sub>p</sub> = U + T<sub>e</sub> · ln(j<sub>e0</sub>/j<sub>i</sub>)</div>
+      <p>Consequences:</p>
+      <ul>
+        <li>The characteristic is a zero line. Neither <var>T</var><sub>e</sub> nor <var>n</var> nor <var>Φ</var><sub>p</sub> can be read from it.</li>
+        <li>The plasma follows the probe voltage as a whole: <var>Φ</var><sub>p</sub> and the wall potential shift by the same amount as <var>U</var>. The gap between probe and plasma stays fixed at the floating value.</li>
+        <li>When <var>U</var> changes, only a brief displacement current flows. It recharges the capacitance of the plasma and wall to the surroundings, <var>I</var> = <var>C</var> d<var>U</var>/d<var>t</var>. In equilibrium it is zero.</li>
+        <li>The only measurable quantity is the potential of the floating probe relative to the surroundings, and only with a high-impedance meter.</li>
+      </ul>
+      <p>The “No reference electrode” button shows this on the test bench. Reducing <var>A</var><sub>R</sub> step by step shows the transition: the ion saturation current <var>j</var><sub>i</sub><var>A</var><sub>R</sub> of the reference electrode limits the probe current, and it goes to zero as <var>A</var><sub>R</sub> → 0.</p>
+    </section>
+
+    <section>
+      <span class="eyebrow">4 · Analysis</span>
+      <h2>Analysis of the characteristic</h2>
+      <ol>
+        <li><b>Ion saturation current</b> <var>I</var><sub>is</sub> = <var>j</var><sub>i</sub><var>A</var><sub>P</sub> in the strongly negative part. Gives <var>n</var> if <var>T</var><sub>e</sub> is known.</li>
+        <li><b>Floating potential</b> <var>V</var><sub>f</sub>, the zero of <var>I</var><sub>P</sub>. There the probe collects as many ions as electrons, like the wall.</li>
+        <li><b>Electron temperature</b> from the slope of the electron part in the transition region: <var>T</var><sub>e</sub> = (d ln <var>I</var><sub>e</sub>/d<var>U</var>)<sup>−1</sup>. The tile “<var>T</var><sub>e</sub> from the slope” shows this value for the chosen voltage. If <var>Φ</var><sub>p</sub> shifts with <var>U</var>, the slope is flatter and the <var>T</var><sub>e</sub> read off is too large.</li>
+        <li><b>Plasma potential</b> at the knee between transition and electron saturation (log scale). It is measured relative to the reference electrode.</li>
+      </ol>
+    </section>
+
+    <section>
+      <span class="eyebrow">5 · Model</span>
+      <h2>Model assumptions</h2>
+      <ul>
+        <li>Density <var>n</var> and <var>T</var><sub>e</sub> are fixed. The source that sustains the plasma replaces the losses. Feedback of the probe on <var>n</var> and <var>T</var><sub>e</sub> is not included.</li>
+        <li>Maxwellian electrons, collisionless sheaths, no magnetic field, no secondary electrons.</li>
+        <li>Planar electrodes: the currents are flat above and below <var>Φ</var><sub>p</sub>. For cylindrical and spherical probes the sheath grows with voltage and the saturation currents keep rising.</li>
+        <li>Equilibrium: the wall has recharged at every voltage. With a fast voltage ramp the wall couples capacitively and briefly carries displacement current.</li>
+        <li>In an RF plasma, <var>Φ</var><sub>p</sub> oscillates at the excitation frequency. Without RF compensation of the probe, the transition region smears out and <var>T</var><sub>e</sub> is read too large.</li>
+        <li>Ions beyond <var>Φ</var><sub>p</sub> are retarded with <var>T</var><sub>i</sub> = 0.026 eV.</li>
+      </ul>
+    </section>
+  </article>
+</div>
+
+<script>
+(() => {
+  const E = 1.602176634e-19, ME = 9.1093837e-31, AMU = 1.66053907e-27, EPS0 = 8.8541878128e-12;
+  const TI = 0.026, H = Math.exp(-0.5);
+  const GAS = { Xe: 131.293, Kr: 83.798, Ar: 39.948, He: 4.0026 };
+  const $ = id => document.getElementById(id);
+  const S = { gas: 'Xe', Te: 3, logn: 16, logAp: 1, logAb: 2, logAw: 2.8, U: -20, noRef: false };
+
+  const nf = (x, d) => x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sig = (x, s = 3) => {
+    if (!isFinite(x)) return '–';
+    if (x === 0) return '0';
+    const d = Math.max(0, s - 1 - Math.floor(Math.log10(Math.abs(x))));
+    return nf(x, Math.min(d, 6));
+  };
+  const minus = s => s.replace(/^-/, '−');
+  function fmtI(I) {
+    const a = Math.abs(I);
+    let u = 'A', f = 1;
+    if (a < 1e-6) { u = 'nA'; f = 1e9; } else if (a < 1e-3) { u = 'µA'; f = 1e6; } else if (a < 1) { u = 'mA'; f = 1e3; }
+    return minus(sig(I * f)) + ' ' + u;
+  }
+  const fmtV = (V, d = 1) => minus(nf(V, d)) + ' V';
+  const sup = k => String(k).replace(/-/g, '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+
+  function params() {
+    const M = GAS[S.gas] * AMU, Te = S.Te, n = 10 ** S.logn;
+    const cs = Math.sqrt(E * Te / M);
+    const ji = H * E * n * cs;
+    const je = E * n * Math.sqrt(E * Te / (2 * Math.PI * ME));
+    const Ap = 10 ** S.logAp * 1e-6, Ab = S.noRef ? 0 : 10 ** S.logAb * 1e-4, Aw = 10 ** S.logAw * 1e-4;
+    const dVfl = Te * Math.log(je / ji);
+    const lD = Math.sqrt(EPS0 * Te / (n * E));
+    return { M, Te, n, cs, ji, je, Ap, Ab, Aw, dVfl, crit: je / ji, lD };
+  }
+  function cur(V, Vp, A, p) {
+    const d = V - Vp;
+    return { i: p.ji * A * (d <= 0 ? 1 : Math.exp(-d / TI)), e: p.je * A * (d >= 0 ? 1 : Math.exp(d / p.Te)) };
+  }
+  function solveVp(U, p) {
+    let lo = Math.min(U, 0) - 1, hi = Math.max(U, 0) + 60 * p.Te;
+    for (let k = 0; k < 90; k++) {
+      const m = 0.5 * (lo + hi);
+      const a = cur(U, m, p.Ap, p), b = cur(0, m, p.Ab, p);
+      if ((a.i - a.e) + (b.i - b.e) > 0) hi = m; else lo = m;
+    }
+    return 0.5 * (lo + hi);
+  }
+  function state(U, p) {
+    const Vp = solveVp(U, p);
+    const probe = cur(U, Vp, p.Ap, p), ref = cur(0, Vp, p.Ab, p);
+    return { U, Vp, probe, ref, Vw: Vp - p.dVfl, IS: p.Ab === 0 ? 0 : probe.e - probe.i };   // ohne Bezugselektrode exakt null (Rundungsrest der Nullstellensuche verwerfen)
+  }
+  function range(p) {
+    const lo = Math.floor(-(p.dVfl + 10 * p.Te) / 5) * 5;
+    const hi = Math.ceil((p.dVfl + 6 * p.Te) / 5) * 5;
+    return [lo, hi];
+  }
+
+  // ---------- Diagramme ----------
+  function ticks(a, b, n) {
+    const raw = (b - a) / n, mag = 10 ** Math.floor(Math.log10(raw)), r = raw / mag;
+    const st = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+    const out = [];
+    for (let v = Math.ceil(a / st) * st; v <= b + 1e-9 * st; v += st) out.push(Math.abs(v) < 1e-12 * st ? 0 : v);
+    return out;
+  }
+  let clipN = 0;
+  function plot(svg, o) {
+    const W = 640, Hh = o.h || 330, m = { l: 70, r: 18, t: 14, b: 46 };
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    const pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    const [x0, x1] = o.x, [y0, y1] = o.y;
+    const fy = o.logY ? (y => Math.log10(Math.max(y, 1e-300))) : (y => y);
+    const Y0 = fy(y0), Y1 = fy(y1);
+    const sx = x => m.l + (x - x0) / (x1 - x0) * pw;
+    const sy = y => m.t + ph - (fy(y) - Y0) / (Y1 - Y0) * ph;
+    const id = 'c' + (++clipN);
+    let s = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+    const T = (x, y, t, a = 'middle', extra = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" fill="var(--muted)" font-family="var(--f-mono)" ${extra}>${t}</text>`;
+    if (o.xTicks !== false) for (const v of ticks(x0, x1, 8)) {
+      const X = sx(v);
+      s += `<line x1="${X}" x2="${X}" y1="${m.t}" y2="${m.t + ph}" stroke="var(--line)" stroke-width="${v === 0 ? 1.4 : 0.7}"/>`;
+      s += T(X, m.t + ph + 17, minus(nf(v, 0)));
+    }
+    if (o.xLabels) for (const [v, t] of o.xLabels) s += T(sx(v), m.t + ph + 17, t, v === 0 ? 'start' : v === 1 ? 'end' : 'middle');
+    if (o.logY) {
+      for (let k = Math.ceil(Y0); k <= Math.floor(Y1); k++) {
+        const Y = sy(10 ** k);
+        s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y}" y2="${Y}" stroke="var(--line)" stroke-width="0.7"/>`;
+        s += T(m.l - 8, Y + 4, o.yfmt(10 ** k), 'end');
+      }
+    } else for (const v of ticks(y0, y1, 6)) {
+      const Y = sy(v);
+      s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y}" y2="${Y}" stroke="var(--line)" stroke-width="${v === 0 ? 1.4 : 0.7}"/>`;
+      s += T(m.l - 8, Y + 4, o.yfmt(v), 'end');
+    }
+    s += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--line)"/>`;
+    s += `<g clip-path="url(#${id})">`;
+    for (const h of o.hlines || []) {
+      const Y = sy(h.y);
+      s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y}" y2="${Y}" stroke="${h.c}" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+      if (h.t) s += `<text x="${m.l + pw - 6}" y="${Y - 5}" text-anchor="end" font-size="12" fill="${h.c}" font-family="var(--f-body)">${h.t}</text>`;
+    }
+    for (const se of o.series) {
+      const d = se.pts.filter(q => isFinite(sy(q[1]))).map((q, k) => (k ? 'L' : 'M') + sx(q[0]).toFixed(1) + ',' + sy(q[1]).toFixed(1)).join('');
+      s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2.2}" ${se.dash ? 'stroke-dasharray="6 5"' : ''} stroke-linejoin="round"/>`;
+    }
+    for (const v of o.vlines || []) {
+      const X = sx(v.x);
+      s += `<line x1="${X}" x2="${X}" y1="${m.t}" y2="${m.t + ph}" stroke="${v.c}" stroke-width="1" stroke-dasharray="2 3"/>`;
+      if (v.t) s += `<text x="${X + 5}" y="${m.t + 14}" font-size="12" fill="${v.c}" font-family="var(--f-body)">${v.t}</text>`;
+    }
+    for (const q of o.points || []) {
+      const X = sx(q.x), Y = sy(q.y);
+      if (!isFinite(Y)) continue;
+      s += `<circle cx="${X}" cy="${Y}" r="${q.r || 5}" fill="${q.fill || 'var(--surface)'}" stroke="${q.c}" stroke-width="2"/>`;
+      if (q.t) s += `<text x="${X + 9}" y="${Y - 8}" font-size="12" fill="${q.c}" font-family="var(--f-body)">${q.t}</text>`;
+    }
+    s += '</g>';
+    if (o.xlabel) s += `<text x="${m.l + pw / 2}" y="${Hh - 6}" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="var(--f-body)">${o.xlabel}</text>`;
+    if (o.ylabel) s += `<text x="16" y="${m.t + ph / 2}" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="var(--f-body)" transform="rotate(-90 16 ${m.t + ph / 2})">${o.ylabel}</text>`;
+    svg.innerHTML = s;
+  }
+
+  // ---------- Aktualisierung ----------
+  let cache = null;   // Durchlauf der Kennlinie für die aktuellen Parameter
+  function sweep(p) {
+    const [lo, hi] = range(p), N = 360, pts = [];
+    for (let k = 0; k <= N; k++) {
+      const U = lo + (hi - lo) * k / N;
+      const st = state(U, p);
+      const id = cur(U, p.dVfl, p.Ap, p);
+      pts.push({ U, Vp: st.Vp, Vw: st.Vw, IS: st.IS, Ie: st.probe.e, ISid: id.e - id.i, Ieid: id.e });
+    }
+    let Vf = NaN, knee = NaN;
+    for (let k = 1; k < pts.length; k++) {
+      const a = pts[k - 1], b = pts[k];
+      if (isNaN(Vf) && a.IS <= 0 && b.IS > 0) Vf = a.U + (b.U - a.U) * (-a.IS) / (b.IS - a.IS);
+      if (isNaN(knee) && a.U - a.Vp < 0 && b.U - b.Vp >= 0) {
+        const da = a.U - a.Vp, db = b.U - b.Vp;
+        knee = a.U + (b.U - a.U) * (-da) / (db - da);
+      }
+    }
+    return { lo, hi, pts, Vf, knee };
+  }
+
+  function update(full) {
+    const p = params();
+    if (full || !cache) {
+      cache = sweep(p);
+      const u = $('u');
+      u.min = cache.lo; u.max = cache.hi;
+      S.U = Math.min(Math.max(S.U, cache.lo), cache.hi);
+      u.value = S.U;
+    }
+    const st = state(S.U, p);
+
+    // Regler-Anzeigen
+    $('teV').textContent = nf(S.Te, 1) + ' eV';
+    $('neV').textContent = nf(10 ** (S.logn % 1), 1) + '·10' + sup(Math.floor(S.logn)) + ' m⁻³';
+    $('apV').textContent = sig(10 ** S.logAp, 2) + ' mm²';
+    $('abV').textContent = S.noRef ? 'none' : sig(10 ** S.logAb, 2) + ' cm²';
+    $('ab').disabled = S.noRef;
+    $('noref').checked = S.noRef;
+    $('gRef').setAttribute('opacity', S.noRef ? 0 : 1);
+    $('gOpen').setAttribute('opacity', S.noRef ? 1 : 0);
+    $('wRef').setAttribute('points', S.noRef ? '14,196 14,290 202,290' : '54,150 14,150 14,290 202,290');
+    $('awV').textContent = sig(10 ** S.logAw, 2) + ' cm²';
+    $('uV').textContent = fmtV(S.U);
+
+    // Kacheln
+    $('rVp').textContent = fmtV(st.Vp, 2);
+    $('rDV').textContent = fmtV(S.U - st.Vp, 2);
+    $('rIS').textContent = fmtI(st.IS);
+    const h = 0.01 * p.Te;
+    const lnIe = U => { const s2 = state(U, p); return Math.log(s2.probe.e); };
+    const slope = (lnIe(S.U + h) - lnIe(S.U - h)) / (2 * h);
+    const teApp = 1 / slope;
+    $('rTe').textContent = S.noRef ? 'not determinable' : (slope > 1e-9 && teApp < 10 * p.Te) ? nf(teApp, 2) + ' eV' : 'none (saturation)';
+
+    // Bereich und Flächenverhältnis
+    const reg = S.noRef ? 'probe floats (no DC circuit)' : st.probe.e < 0.1 * st.probe.i ? 'ion saturation'
+      : Math.abs(st.IS) < 0.05 * st.probe.i ? 'near floating potential'
+      : S.U - st.Vp < -0.05 * p.Te ? 'transition region' : 'electron saturation';
+    $('cReg').textContent = 'Region: ' + reg;
+    const q = (p.Ab / p.Ap) / p.crit, cr = $('cRat');
+    cr.className = 'chip ' + (q >= 10 ? 'good' : q >= 1 ? 'warn' : 'bad');
+    cr.textContent = S.noRef ? 'no reference electrode: I_P = 0, Φp follows U' : q >= 10 ? 'A_R/A_P ≫ critical: Φp stays nearly fixed'
+      : q >= 1 ? 'A_R/A_P near critical: Φp rises in electron saturation'
+      : 'A_R/A_P < critical: current limited by ion saturation of A_R';
+
+    // Kennlinie
+    const logy = $('logy').checked, C = cache;
+    if (logy) {
+      const ys = C.pts.flatMap(r => [r.Ie, r.Ieid]);
+      const ymax = Math.max(...ys) * 3, ymin = Math.max(Math.min(...ys), ymax * 1e-7);
+      plot($('pIV'), {
+        x: [C.lo, C.hi], y: [ymin, ymax], logY: true,
+        yfmt: v => fmtI(v).replace(/^1 /, '1 '),
+        xlabel: 'Probe voltage U relative to reference electrode (V)', ylabel: 'Electron part I_e,P',
+        series: [{ pts: C.pts.map(r => [r.U, r.Ieid]), c: 'var(--muted)', dash: true, w: 1.6 },
+                 { pts: C.pts.map(r => [r.U, r.Ie]), c: 'var(--accent)' }],
+        vlines: isNaN(C.knee) ? [] : [{ x: C.knee, c: 'var(--accent)', t: 'U = Φp' }],
+        points: [{ x: S.U, y: st.probe.e, c: 'var(--accent)', fill: 'var(--accent)' }]
+      });
+    } else {
+      const ys = C.pts.flatMap(r => [r.IS, r.ISid]);
+      let ymax = Math.max(...ys), ymin = Math.min(...ys);
+      const pad = 0.08 * (ymax - ymin); ymax += pad; ymin -= pad;
+      const sc = Math.max(Math.abs(ymax), Math.abs(ymin));
+      const [uu, ff] = sc < 1e-6 ? ['nA', 1e9] : sc < 1e-3 ? ['µA', 1e6] : sc < 1 ? ['mA', 1e3] : ['A', 1];
+      const pts = [{ x: S.U, y: st.IS, c: 'var(--accent)', fill: 'var(--accent)' }];
+      if (!isNaN(C.Vf)) pts.push({ x: C.Vf, y: 0, c: 'var(--ink)', t: 'V_f', r: 4 });
+      plot($('pIV'), {
+        x: [C.lo, C.hi], y: [ymin, ymax],
+        yfmt: v => minus(sig(v * ff, 2)),
+        xlabel: 'Probe voltage U relative to reference electrode (V)', ylabel: `Probe current I_P (${uu})`,
+        series: [{ pts: C.pts.map(r => [r.U, r.ISid]), c: 'var(--muted)', dash: true, w: 1.6 },
+                 { pts: C.pts.map(r => [r.U, r.IS]), c: 'var(--accent)' }],
+        vlines: isNaN(C.knee) ? [] : [{ x: C.knee, c: 'var(--accent)', t: 'U = Φp' }],
+        points: pts
+      });
+    }
+
+    // Potentiale
+    const vs = C.pts.flatMap(r => [r.Vp, r.Vw]).concat([C.lo, C.hi]);
+    const vmin = Math.min(...vs) - 3, vmax = Math.max(...vs) + 3;
+    plot($('pVp'), {
+      x: [C.lo, C.hi], y: [vmin, vmax], h: 360,
+      yfmt: v => minus(nf(v, 0)),
+      xlabel: 'Probe voltage U (V)', ylabel: 'Potential (V)',
+      series: [{ pts: [[C.lo, C.lo], [C.hi, C.hi]], c: 'var(--muted)', dash: true, w: 1.2 },
+               { pts: C.pts.map(r => [r.U, r.Vw]), c: 'var(--wall)' },
+               { pts: C.pts.map(r => [r.U, r.Vp]), c: 'var(--accent)' }],
+      points: [{ x: S.U, y: st.Vp, c: 'var(--accent)', fill: 'var(--accent)' }, { x: S.U, y: st.Vw, c: 'var(--wall)', fill: 'var(--wall)', r: 4 }]
+    });
+
+    // Profil Bezugselektrode – Plasma – Sonde
+    const sh = 0.14, prof = [];
+    const left = S.noRef ? st.Vw : 0;
+    for (let k = 0; k <= 60; k++) { const x = sh * k / 60; prof.push([x, st.Vp + (left - st.Vp) * (1 - x / sh) ** (4 / 3)]); }
+    prof.push([1 - sh, st.Vp]);
+    for (let k = 0; k <= 60; k++) { const x = 1 - sh + sh * k / 60; prof.push([x, st.Vp + (S.U - st.Vp) * (k / 60) ** (4 / 3)]); }
+    const pmin = Math.min(0, S.U, st.Vw, C.lo * 0 + Math.min(0, S.U)) - 5, pmax = Math.max(st.Vp, S.U, 0) + 5;
+    plot($('pProf'), {
+      x: [0, 1], y: [Math.min(pmin, st.Vw - 5), pmax], h: 360, xTicks: false,
+      xLabels: [[0, S.noRef ? 'Wall' : 'Reference electrode'], [0.5, 'Plasma'], [1, 'Probe']],
+      yfmt: v => minus(nf(v, 0)), ylabel: 'Potential (V)',
+      hlines: [{ y: st.Vw, c: 'var(--wall)', t: 'Wall ' + fmtV(st.Vw) }],
+      series: [{ pts: prof, c: 'var(--accent)', w: 2.6 }],
+      points: [{ x: 0.5, y: st.Vp, c: 'var(--accent)', t: 'Φp ' + fmtV(st.Vp), r: 0.1 },
+               { x: 0, y: left, c: 'var(--ink)', fill: 'var(--ink)', r: 4 }, { x: 1, y: S.U, c: 'var(--ink)', fill: 'var(--ink)', r: 4 }]
+    });
+
+    // Tabelle
+    const wall = { i: p.ji * p.Aw, e: p.ji * p.Aw };
+    const rows = [['Probe', S.U, st.probe]].concat(S.noRef ? [] : [['Reference electrode', 0, st.ref]], [['Vessel wall (total)', st.Vw, wall]]);
+    const all = rows.flatMap(r => [r[2].i, r[2].e]);
+    const top = Math.log10(Math.max(...all)), bot = top - 6;
+    const bar = (I, c) => { const w = Math.max(0, (Math.log10(Math.max(I, 1e-30)) - bot) / (top - bot)) * 70; return `<span class="bar" style="width:${w.toFixed(1)}px;background:${c}"></span>`; };
+    let html = '';
+    let sum = 0;
+    for (const [name, V, c] of rows) {
+      const net = c.i - c.e; sum += net;
+      html += `<tr><td>${name}</td><td class="num">${fmtV(V)}</td><td class="num">${fmtI(c.i)}${bar(c.i, 'var(--ion)')}</td><td class="num">${fmtI(c.e)}${bar(c.e, 'var(--elec)')}</td><td class="num">${fmtI(net)}</td></tr>`;
+    }
+    const tot = rows.reduce((a, r) => a + r[2].i, 0);
+    html += `<tr class="sum"><td>Sum over all surfaces</td><td></td><td class="num">${fmtI(tot)}</td><td class="num">${fmtI(tot - sum)}</td><td class="num">${fmtI(Math.abs(sum) < 1e-9 * tot ? 0 : sum)}</td></tr>`;
+    $('tbody').innerHTML = html;
+
+    // Schema
+    $('schVp').textContent = 'Φp = ' + fmtV(st.Vp);
+    $('schU').textContent = 'U = ' + fmtV(S.U);
+    $('schI').textContent = 'I_P = ' + fmtI(st.IS);
+    const w = I => Math.min(10, Math.max(0.6, 0.6 + 1.3 * Math.log10(Math.max(I, 1e-12) / 1e-7)));
+    const set = (id, I) => { $(id).setAttribute('stroke-width', w(I).toFixed(2)); $(id).setAttribute('opacity', I > 1e-9 ? 1 : 0.15); };
+    set('aSe', st.probe.e); set('aSi', st.probe.i); set('aBe', st.ref.e); set('aBi', st.ref.i);
+    set('aWe', wall.e); set('aWi', wall.i);
+
+    // Text
+    $('tLD').textContent = 'λ_D = ' + sig(p.lD * 1e6, 3) + ' µm';
+    $('tJi').textContent = sig(p.ji, 3) + ' A/m²';
+    $('tJe').textContent = sig(p.je, 3) + ' A/m²';
+    $('tRat').textContent = sig(p.crit, 3);
+    $('tDV').textContent = nf(Math.log(p.crit), 2) + ' T_e = ' + fmtV(p.dVfl);
+    $('tAR').textContent = sig(p.Ab / p.Ap, 3);
+    $('tAR2').textContent = sig(p.crit, 3);
+  }
+
+  // ---------- Bedienung ----------
+  const bind = (id, key, full = true) => $(id).addEventListener('input', e => { S[key] = parseFloat(e.target.value); update(full); });
+  bind('te', 'Te'); bind('ne', 'logn'); bind('ap', 'logAp'); bind('ab', 'logAb'); bind('aw', 'logAw'); bind('u', 'U', false);
+  $('gas').addEventListener('change', e => { S.gas = e.target.value; update(true); });
+  $('logy').addEventListener('change', () => update(false));
+  $('noref').addEventListener('change', e => { S.noRef = e.target.checked; update(true); });
+  document.querySelectorAll('[data-ratio]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.ratio === 'none') { S.noRef = true; update(true); return; }
+    S.noRef = false;
+    const p = params();
+    const r = b.dataset.ratio === 'eq' ? 1 : parseFloat(b.dataset.ratio) * p.crit;
+    S.logAb = Math.min(3, Math.max(-2, S.logAp - 2 + Math.log10(r)));
+    $('ab').value = S.logAb;
+    update(true);
+  }));
+  let anim = null;
+  $('play').addEventListener('click', () => {
+    if (anim) { cancelAnimationFrame(anim); anim = null; $('play').textContent = 'Sweep'; return; }
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now(), dur = reduce ? 1 : 9000, lo = cache.lo, hi = cache.hi;
+    $('play').textContent = 'Stop';
+    const step = t => {
+      const f = Math.min(1, (t - t0) / dur);
+      S.U = lo + (hi - lo) * f; $('u').value = S.U; update(false);
+      if (f < 1) anim = requestAnimationFrame(step); else { anim = null; $('play').textContent = 'Sweep'; }
+    };
+    anim = requestAnimationFrame(step);
+  });
+  update(true);
+})();
+</script>
+</body>
+</html>
